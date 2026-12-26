@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
 
@@ -72,11 +72,7 @@ function App() {
 
           <Route
             path="/coach"
-            element={
-              <ProtectedRoute>
-                <Coach />
-              </ProtectedRoute>
-            }
+            element={<Coach />}
           />
 
           <Route
@@ -106,6 +102,11 @@ function App() {
                 </ProtectedRoute>
             }
         />
+
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
         </Routes>
 
       </div>

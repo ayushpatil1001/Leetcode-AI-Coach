@@ -1,7 +1,10 @@
-export default function DashboardLayout({ children }) {
+export default function DashboardLayout({ sidebar, children }) {
   return (
-    <div className="max-w-7xl mx-auto px-4 md:px-8 pt-32 pb-24 relative z-10">
-      {children}
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 pb-20">
+      <div className="grid lg:grid-cols-[310px_minmax(0,1fr)] gap-6 sm:gap-7 items-start">
+        {sidebar}
+        <div className="min-w-0">{children}</div>
+      </div>
     </div>
   );
 }

@@ -25,9 +25,12 @@ export function AuthProvider({
       localStorage.getItem("user");
 
     if (token && storedUser) {
-      setUser(
-        JSON.parse(storedUser)
-      );
+      try {
+        setUser(JSON.parse(storedUser));
+      } catch {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+      }
     }
 
     setLoading(false);

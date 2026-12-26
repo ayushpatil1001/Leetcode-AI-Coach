@@ -1,13 +1,6 @@
-import axios from "axios";
-
-const API = "http://localhost:8000/api/dashboard";
+import api from "./api";
 
 export async function getDashboard(username) {
-
-    const res = await axios.get(
-        `${API}/${username}`
-    );
-
-    return res.data;
-
+  const res = await api.get(`/api/dashboard/${encodeURIComponent(username)}`);
+  return res.data;
 }

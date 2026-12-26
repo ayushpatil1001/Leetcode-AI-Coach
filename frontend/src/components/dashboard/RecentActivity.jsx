@@ -1,77 +1,86 @@
+const colors = {
+  Easy: "bg-emerald-100 text-emerald-700",
+  Medium: "bg-amber-100 text-amber-700",
+  Hard: "bg-rose-100 text-rose-700",
+};
+
 export default function RecentActivity({ dashboard }) {
-  const recentList = dashboard?.recent?.recentAcSubmissionList || [];
+  const rawRecent =
+    dashboard?.recent?.recentAcSubmissionList ||
+    dashboard?.recentSubmissions ||
+    [];
 
-  const activity = recentList.length > 0
-    ? recentList.slice(0, 5).map((item) => {
-        const date = item.timestamp
-          ? new Date(parseInt(item.timestamp) * 1000).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-            })
-          : "Recently";
+  const activity = rawRecent.slice(0, 8).map((item) => {
+    const ts = Number(item.timestamp);
+    const timeLabel =
+      Number.isFinite(ts) && ts > 0
+        ? new Date(ts * 1000).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          })
+        : item.time || "";
 
-        return {
-          title: item.title,
-          titleSlug: item.titleSlug,
-          time: date,
-          status: "Accepted",
-        };
-      })
-    : [
-        { title: "Two Sum", time: "Today", status: "Accepted" },
-        { title: "Binary Tree Level Order Traversal", time: "Yesterday", status: "Accepted" },
-        { title: "Longest Substring Without Repeating Characters", time: "2 days ago", status: "Accepted" },
-        { title: "Merge Intervals", time: "3 days ago", status: "Accepted" },
-      ];
+    return {
+      id: item.id,
+      title: item.title,
+      titleSlug: item.titleSlug,
+      difficulty: item.difficulty,
+      time: timeLabel,
+    };
+  });
 
   return (
-    <div className="liquid-glass rounded-3xl p-8 shadow-2xl relative overflow-hidden h-full flex flex-col justify-between">
-      <div>
-        <div className="flex items-center justify-between border-b border-sky-100 pb-6 mb-6">
-          <div>
-            <span className="text-xs font-bold text-sky-600 uppercase tracking-wider">
-              Live Submission Feed
-            </span>
-            <h2 className="text-3xl font-extrabold text-slate-800 tracking-tight mt-1">
-              Recent Submissions
-            </h2>
-          </div>
-          <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3.5 py-1.5 rounded-xl border border-emerald-200">
-            ✓ Live AC
-          </span>
-        </div>
+    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition p-6 sm:p-7 h-full flex flex-col">
+      <div className="mb-5">
+        <h2 className="text-xl font-bold text-slate-900">Recent Activity</h2>
+        <p className="text-sm text-slate-500 mt-0.5">
+          Latest accepted submissions
+        </p>
+      </div>
 
-        <div className="space-y-3">
+      {activity.length === 0 ? (
+        <div className="py-10 text-center bg-slate-50/70 rounded-2xl border border-dashed border-slate-200 my-auto">
+          <p className="text-sm font-medium text-slate-500">
+            No recent accepted submissions found.
+          </p>
+        </div>
+      ) : (
+        <div className="divide-y divide-slate-100 flex-1">
           {activity.map((item, index) => (
             <div
-              key={index}
-              className="flex items-center justify-between p-3.5 rounded-2xl bg-white/90 border border-sky-100 hover:border-sky-300 transition-colors shadow-2xs group"
+              key={item.id || index}
+              className="flex justify-between items-center gap-4 py-3 first:pt-0 last:pb-0"
             >
-              <div>
+              <div className="min-w-0">
                 {item.titleSlug ? (
                   <a
                     href={`https://leetcode.com/problems/${item.titleSlug}/`}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-bold text-slate-800 hover:text-sky-600 text-sm transition-colors"
+                    className="font-semibold text-sm sm:text-base text-slate-800 hover:text-sky-600 transition block truncate"
                   >
-                    {item.title} 🔗
+                    {item.title}
                   </a>
                 ) : (
-                  <h3 className="font-bold text-slate-800 text-sm">{item.title}</h3>
+                  <h3 className="font-semibold text-sm sm:text-base text-slate-800 truncate">
+                    {item.title}
+                  </h3>
                 )}
-                <p className="text-[11px] font-semibold text-slate-400 mt-0.5">{item.time}</p>
+                <p className="text-xs text-slate-400 mt-0.5">{item.time}</p>
               </div>
 
-              <span className="px-3 py-1 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-2xs">
-                ✓ {item.status}
+              <span
+                className={`px-3 py-1 rounded-full text-xs font-semibold shrink-0 ${
+                  colors[item.difficulty] || "bg-emerald-100 text-emerald-700"
+                }`}
+              >
+                {item.difficulty || "Accepted"}
               </span>
             </div>
           ))}
         </div>
-      </div>
+      )}
     </div>
   );
 }

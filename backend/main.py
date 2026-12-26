@@ -1,7 +1,11 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
-from dotenv import load_dotenv
+from fastapi.staticfiles import StaticFiles
 
 # Database
 from database import Base, engine
@@ -15,13 +19,12 @@ from routes.coach import router as coach_router
 from routes.auth import router as auth_router
 from routes.profile import router as profile_router
 from routes.upload import router as upload_router
-from fastapi.staticfiles import StaticFiles
 from routes.leetcode import router as leetcode_router
 from routes.leetcode_graph import router as graph_router
 from routes.dashboard import router as dashboard_router
 
-
-load_dotenv()
+# Ensure uploads directory exists
+os.makedirs("uploads", exist_ok=True)
 
 # Create SQLite tables
 Base.metadata.create_all(bind=engine)

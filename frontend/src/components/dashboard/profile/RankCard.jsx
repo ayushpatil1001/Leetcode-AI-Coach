@@ -1,51 +1,38 @@
 import { Trophy } from "lucide-react";
 
 export default function RankCard({ dashboard }) {
-  const rank = dashboard?.contest?.userContestRanking || {
-    rating: 1500,
-    globalRanking: 0,
-    attendedContestsCount: 0,
-  };
+  const rank = dashboard?.contest?.userContestRanking;
+  if (!rank) return null;
 
   return (
-    <div className="liquid-glass rounded-3xl p-6 shadow-2xl relative overflow-hidden">
-      <div className="flex items-center gap-3 border-b border-sky-100 pb-4 mb-4">
-        <div className="p-2 bg-amber-500 text-white rounded-xl shadow-xs">
-          <Trophy className="w-5 h-5" />
+    <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
+      <div className="flex items-center gap-2.5 mb-5">
+        <div className="p-2 rounded-xl bg-amber-50 text-amber-500">
+          <Trophy className="w-4 h-4" />
         </div>
-        <h2 className="font-extrabold text-xl text-slate-800 tracking-tight">
-          Contest Rating
-        </h2>
+        <h2 className="font-bold text-lg text-slate-900">Contest Rating</h2>
       </div>
 
       <div className="space-y-4">
-        <div className="bg-amber-50/80 p-3.5 rounded-2xl border border-amber-100">
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-            Current Rating
-          </p>
-          <h1 className="text-3xl font-extrabold text-amber-600 mt-1">
-            {Math.round(rank.rating || 1500)}
-          </h1>
+        <div className="flex items-baseline justify-between border-b border-slate-100 pb-3">
+          <span className="text-sm text-slate-500">Rating</span>
+          <span className="text-2xl font-extrabold text-sky-600">
+            {Math.round(rank.rating)}
+          </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div className="bg-sky-50/90 p-3.5 rounded-2xl border border-sky-100">
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-              Global Rank
-            </p>
-            <h2 className="text-xl font-bold text-sky-600 mt-1">
-              #{rank.globalRanking ? rank.globalRanking.toLocaleString() : "N/A"}
-            </h2>
-          </div>
+        <div className="flex items-baseline justify-between border-b border-slate-100 pb-3">
+          <span className="text-sm text-slate-500">Global Rank</span>
+          <span className="text-lg font-bold text-slate-900">
+            #{rank.globalRanking?.toLocaleString()}
+          </span>
+        </div>
 
-          <div className="bg-sky-50/90 p-3.5 rounded-2xl border border-sky-100">
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-              Attended
-            </p>
-            <h2 className="text-xl font-bold text-sky-600 mt-1">
-              {rank.attendedContestsCount || 0}
-            </h2>
-          </div>
+        <div className="flex items-baseline justify-between">
+          <span className="text-sm text-slate-500">Attended</span>
+          <span className="text-lg font-bold text-slate-900">
+            {rank.attendedContestsCount}
+          </span>
         </div>
       </div>
     </div>

@@ -1,95 +1,85 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
-import InteractiveBackground from "../components/InteractiveBackground";
 
 const features = [
   {
-    title: "Target Language Selection",
+    title: "AI Hints",
     description:
-      "Select your preferred language (Python 3, C++, Java, JS, TS, C#, Go, Rust, SQL) before generating answers.",
-    icon: "💻",
+      "Get progressive hints without instantly revealing the solution.",
+    icon: "💡",
   },
   {
-    title: "Direct Logic Explanation",
+    title: "Step-by-Step Thinking",
     description:
-      "Gain core algorithmic intuition with plain-English breakdowns of core engineering concepts.",
+      "Learn how experienced engineers approach coding problems.",
     icon: "🧠",
   },
   {
-    title: "Step-by-Step Guide",
+    title: "Complexity Analysis",
     description:
-      "Follow numbered, structured algorithmic steps designed to build real problem-solving confidence.",
+      "Understand time and space complexity with clear explanations.",
     icon: "⚡",
   },
   {
-    title: "Highlighted Time Complexity",
+    title: "Progress Tracking",
     description:
-      "Get exact Big-O Time Complexity & Space Complexity metrics highlighted for peak performance.",
-    icon: "📊",
+      "Track solved problems and monitor your growth over time.",
+    icon: "📈",
   },
   {
-    title: "4-Stage Animated Analysis",
+    title: "Problem Breakdown",
     description:
-      "Enjoy multi-stage loading screen animations describing real-time AI reasoning progress.",
-    icon: "✨",
+      "AI summarizes the problem and highlights key patterns.",
+    icon: "📚",
   },
   {
-    title: "1-Click Copyable Code",
+    title: "Learning Focused",
     description:
-      "Instantly copy clean, formatted, optimal solution code directly to your clipboard.",
-    icon: "📋",
+      "Designed to teach problem-solving, not encourage copying.",
+    icon: "🎯",
   },
 ];
 
 export default function Features() {
   return (
-    <div className="min-h-screen relative overflow-hidden bg-gradient-to-b from-sky-50/40 via-white to-slate-50">
+    <div className="min-h-screen relative">
 
-      <InteractiveBackground />
       <Navbar />
 
-      {/* Static Ambient Orbs */}
-      <div className="absolute top-32 left-10 w-96 h-96 bg-sky-200/30 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-64 right-10 w-[450px] h-[450px] bg-blue-200/25 rounded-full blur-3xl pointer-events-none" />
-
       {/* HERO */}
-      <section className="pt-40 pb-20 px-6 relative z-10">
+      <section className="pt-40 pb-24 px-6">
 
         <div className="max-w-7xl mx-auto text-center">
 
           <motion.h1
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.7 }}
             className="
               text-4xl
               md:text-6xl
               font-extrabold
               leading-tight
-              text-slate-800
-              tracking-tight
             "
           >
             Explore What Makes
-            <span className="text-sky-500 bg-gradient-to-r from-sky-400 via-sky-500 to-sky-600 bg-clip-text text-transparent">
+            <span className="text-sky-500">
               {" "}AI Coaching{" "}
             </span>
             Different
           </motion.h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.3 }}
             className="
-              text-slate-600
+              text-gray-600
               mt-6
               max-w-3xl
               mx-auto
               text-lg
-              leading-relaxed
-              font-medium
             "
           >
             Learn how to solve coding problems,
@@ -103,7 +93,7 @@ export default function Features() {
 
       {/* FEATURES GRID */}
 
-      <section className="px-6 relative z-10">
+      <section className="px-6">
 
         <div className="max-w-7xl mx-auto">
 
@@ -112,37 +102,29 @@ export default function Features() {
             {features.map((feature, index) => (
               <motion.div
                 key={index}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
                 whileHover={{
-                  y: -6,
-                  scale: 1.01,
+                  y: -8,
+                  scale: 1.02,
                 }}
                 className="
-                  liquid-glass
+                  bg-white/80
+                  backdrop-blur-xl
                   rounded-3xl
                   shadow-xl
                   p-8
                   border
-                  border-sky-100
-                  transition-all
-                  duration-300
+                  border-white/50
                 "
               >
-                <motion.div
-                  whileHover={{ scale: 1.2, rotate: 10 }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                  className="text-5xl mb-5 inline-block"
-                >
+                <div className="text-5xl mb-5">
                   {feature.icon}
-                </motion.div>
+                </div>
 
-                <h3 className="text-2xl font-extrabold text-slate-800 tracking-tight">
+                <h3 className="text-2xl font-bold">
                   {feature.title}
                 </h3>
 
-                <p className="mt-4 text-slate-500 leading-relaxed font-medium">
+                <p className="mt-4 text-gray-500">
                   {feature.description}
                 </p>
 
@@ -157,29 +139,23 @@ export default function Features() {
 
       {/* LEETCODE EXAMPLES */}
 
-      <section className="py-32 px-6 relative z-10">
+      <section className="py-32 px-6">
 
         <div className="max-w-7xl mx-auto">
 
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
+          <h2
             className="
               text-4xl
               md:text-5xl
-              font-extrabold
+              font-bold
               text-center
-              text-slate-800
-              tracking-tight
             "
           >
             Example AI Coaching
-          </motion.h2>
+          </h2>
 
-          <p className="text-center text-slate-500 mt-4 text-lg font-medium">
-            See how the coach guides you through real problem breakdown.
+          <p className="text-center text-gray-500 mt-4">
+            See how the coach guides you.
           </p>
 
           <div className="grid lg:grid-cols-2 gap-10 mt-16">
@@ -187,64 +163,58 @@ export default function Features() {
             {/* TWO SUM */}
 
             <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              whileHover={{ y: -6 }}
+              whileHover={{ y: -5 }}
               className="
-                liquid-glass
+                bg-white/80
+                backdrop-blur-xl
                 rounded-3xl
                 shadow-xl
                 p-8
-                border
-                border-sky-100
-                transition-all
               "
             >
 
-              <h3 className="text-3xl font-extrabold text-slate-800 tracking-tight">
+              <h3 className="text-3xl font-bold">
                 Two Sum
               </h3>
 
-              <p className="mt-3 text-slate-500 font-medium">
+              <p className="mt-3 text-gray-500">
                 Given an array and target value,
                 find two numbers that add up to target.
               </p>
 
               <div className="mt-6 space-y-4">
 
-                <motion.div whileHover={{ scale: 1.01 }} className="bg-sky-50/90 p-5 rounded-2xl border border-sky-100">
-                  <h4 className="font-bold text-sky-900 text-sm">
+                <div className="bg-sky-50 p-5 rounded-2xl">
+                  <h4 className="font-semibold">
                     Hint #1
                   </h4>
 
-                  <p className="text-slate-600 mt-1.5 text-sm font-medium">
+                  <p className="text-gray-500 mt-2">
                     Can you remember previously
                     visited values?
                   </p>
-                </motion.div>
+                </div>
 
-                <motion.div whileHover={{ scale: 1.01 }} className="bg-sky-50/90 p-5 rounded-2xl border border-sky-100">
-                  <h4 className="font-bold text-sky-900 text-sm">
+                <div className="bg-sky-50 p-5 rounded-2xl">
+                  <h4 className="font-semibold">
                     Hint #2
                   </h4>
 
-                  <p className="text-slate-600 mt-1.5 text-sm font-medium">
+                  <p className="text-gray-500 mt-2">
                     What if you store numbers
                     inside a HashMap?
                   </p>
-                </motion.div>
+                </div>
 
-                <motion.div whileHover={{ scale: 1.01 }} className="bg-sky-50/90 p-5 rounded-2xl border border-sky-100">
-                  <h4 className="font-bold text-sky-900 text-sm">
+                <div className="bg-sky-50 p-5 rounded-2xl">
+                  <h4 className="font-semibold">
                     Complexity
                   </h4>
 
-                  <p className="text-sky-700 font-mono font-extrabold mt-1.5 text-sm">
-                    Time: O(n) | Space: O(n)
+                  <p className="text-gray-500 mt-2">
+                    Time: O(n)
                   </p>
-                </motion.div>
+                </div>
 
               </div>
 
@@ -253,63 +223,57 @@ export default function Features() {
             {/* VALID PARENTHESES */}
 
             <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              whileHover={{ y: -6 }}
+              whileHover={{ y: -5 }}
               className="
-                liquid-glass
+                bg-white/80
+                backdrop-blur-xl
                 rounded-3xl
                 shadow-xl
                 p-8
-                border
-                border-sky-100
-                transition-all
               "
             >
 
-              <h3 className="text-3xl font-extrabold text-slate-800 tracking-tight">
+              <h3 className="text-3xl font-bold">
                 Valid Parentheses
               </h3>
 
-              <p className="mt-3 text-slate-500 font-medium">
+              <p className="mt-3 text-gray-500">
                 Determine whether the input string
                 has valid matching brackets.
               </p>
 
               <div className="mt-6 space-y-4">
 
-                <motion.div whileHover={{ scale: 1.01 }} className="bg-sky-50/90 p-5 rounded-2xl border border-sky-100">
-                  <h4 className="font-bold text-sky-900 text-sm">
+                <div className="bg-sky-50 p-5 rounded-2xl">
+                  <h4 className="font-semibold">
                     Hint #1
                   </h4>
 
-                  <p className="text-slate-600 mt-1.5 text-sm font-medium">
+                  <p className="text-gray-500 mt-2">
                     Think about the most recent
                     opening bracket.
                   </p>
-                </motion.div>
+                </div>
 
-                <motion.div whileHover={{ scale: 1.01 }} className="bg-sky-50/90 p-5 rounded-2xl border border-sky-100">
-                  <h4 className="font-bold text-sky-900 text-sm">
+                <div className="bg-sky-50 p-5 rounded-2xl">
+                  <h4 className="font-semibold">
                     Data Structure
                   </h4>
 
-                  <p className="text-slate-600 mt-1.5 text-sm font-medium">
+                  <p className="text-gray-500 mt-2">
                     Stack
                   </p>
-                </motion.div>
+                </div>
 
-                <motion.div whileHover={{ scale: 1.01 }} className="bg-sky-50/90 p-5 rounded-2xl border border-sky-100">
-                  <h4 className="font-bold text-sky-900 text-sm">
+                <div className="bg-sky-50 p-5 rounded-2xl">
+                  <h4 className="font-semibold">
                     Complexity
                   </h4>
 
-                  <p className="text-sky-700 font-mono font-extrabold mt-1.5 text-sm">
-                    Time: O(n) | Space: O(n)
+                  <p className="text-gray-500 mt-2">
+                    Time: O(n)
                   </p>
-                </motion.div>
+                </div>
 
               </div>
 
@@ -323,20 +287,15 @@ export default function Features() {
 
       {/* CTA */}
 
-      <section className="pb-32 px-6 relative z-10">
+      <section className="pb-32 px-6">
 
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+        <div
           className="
             max-w-5xl
             mx-auto
             bg-gradient-to-r
-            from-sky-400
-            via-sky-500
-            to-sky-600
+            from-sky-500
+            to-blue-600
             rounded-[40px]
             p-12
             text-center
@@ -349,44 +308,36 @@ export default function Features() {
             className="
               text-4xl
               md:text-5xl
-              font-extrabold
-              tracking-tight
+              font-bold
             "
           >
             Ready to Level Up?
           </h2>
 
-          <p className="mt-5 text-lg text-white/90 font-medium">
+          <p className="mt-5 text-lg text-white/90">
             Stop memorizing solutions.
             Start mastering problem solving.
           </p>
 
-          <motion.div
-            whileHover={{ scale: 1.06 }}
-            whileTap={{ scale: 0.95 }}
-            className="mt-8 inline-block"
+          <Link
+            to="/coach"
+            className="
+              inline-block
+              mt-8
+              bg-white
+              text-sky-600
+              px-8
+              py-4
+              rounded-2xl
+              font-semibold
+              hover:scale-105
+              transition
+            "
           >
-            <Link
-              to="/coach"
-              className="
-                inline-block
-                bg-white
-                text-sky-600
-                px-8
-                py-4
-                rounded-2xl
-                font-extrabold
-                shadow-lg
-                hover:bg-sky-50
-                transition
-                cursor-pointer
-              "
-            >
-              Try AI Coach ⚡
-            </Link>
-          </motion.div>
+            Try AI Coach
+          </Link>
 
-        </motion.div>
+        </div>
 
       </section>
 

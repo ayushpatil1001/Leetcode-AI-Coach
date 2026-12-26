@@ -1,10 +1,11 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import { Sparkles, Map } from "lucide-react";
 
 export default function WelcomeCard({ dashboard }) {
-  if (!dashboard?.profile?.matchedUser) return null;
-
-  const user = dashboard.profile.matchedUser;
-  const name = user.profile?.realName || user.username || "LeetCoder";
+  const user = dashboard?.profile?.matchedUser;
+  const name = user?.profile?.realName || user?.username || "Coder";
+  const username = user?.username;
 
   const hour = new Date().getHours();
   let greeting = "Good Evening";
@@ -13,35 +14,38 @@ export default function WelcomeCard({ dashboard }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      className="
-        rounded-3xl
-        bg-gradient-to-r
-        from-sky-400
-        via-sky-500
-        to-sky-600
-        p-8
-        md:p-10
-        text-white
-        shadow-2xl
-        relative
-        overflow-hidden
-      "
+      className="rounded-3xl bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600 p-7 sm:p-8 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-6"
     >
-      <div className="relative z-10">
-        <span className="text-xs font-bold uppercase tracking-wider bg-white/20 px-3.5 py-1.5 rounded-full text-white/90 backdrop-blur-md">
-          {greeting} ⚡
-        </span>
-        <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mt-3">
-          Welcome back, {name}
+      <div>
+        <p className="text-sm font-medium text-sky-100 mb-1">
+          {username ? `@${username}` : "LeetCode Analytics"}
+        </p>
+        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+          {greeting}, {name}
         </h1>
-        <p className="mt-3 text-white/90 text-base md:text-lg max-w-xl leading-relaxed">
-          Track your algorithmic progress, analyze LeetCode submission trends, and sharpen your coding skills.
+        <p className="mt-2 text-sky-50/90 max-w-xl">
+          Track your progress, inspect topic strengths, and sharpen your problem-solving every day.
         </p>
       </div>
 
-      <div className="absolute top-0 right-0 w-80 h-80 bg-white/15 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
+      <div className="flex flex-wrap gap-3 shrink-0">
+        <Link
+          to="/coach"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-sky-600 hover:bg-sky-50 font-semibold shadow-sm transition"
+        >
+          <Sparkles className="w-4 h-4" />
+          AI Coach
+        </Link>
+        <Link
+          to="/roadmap"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-semibold backdrop-blur-sm transition"
+        >
+          <Map className="w-4 h-4" />
+          Roadmap
+        </Link>
+      </div>
     </motion.div>
   );
 }

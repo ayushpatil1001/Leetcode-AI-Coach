@@ -1,171 +1,354 @@
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { Calendar, Clock, History, Map, Sparkles } from "lucide-react";
+import toast, { Toaster } from "react-hot-toast";
+
 import Navbar from "../components/Navbar";
 import RoadmapBlock from "../components/RoadmapBlock";
-import InteractiveBackground from "../components/InteractiveBackground";
+import HistoryDrawer from "../components/HistoryDrawer";
+import { useAuth } from "../context/AuthContext";
 import { generateRoadmap } from "../services/roadmapApi";
-import { Sparkles, Brain, Compass } from "lucide-react";
+import {
+  clearHistory,
+  deleteHistoryItem,
+  loadHistory,
+  saveHistoryItem,
+  updateHistoryItem,
+} from "../services/historyStorage";
+
+const DURATION_OPTIONS = [
+  { value: 1, label: "1 Week" },
+  { value: 2, label: "2 Weeks" },
+  { value: 4, label: "4 Weeks" },
+  { value: 6, label: "6 Weeks" },
+  { value: 8, label: "8 Weeks" },
+  { value: 12, label: "12 Weeks" },
+  { value: 16, label: "16 Weeks" },
+];
+
+const QUICK_TOPICS = [
+  "Dynamic Programming",
+  "Graphs",
+  "Binary Search",
+  "Trees & BST",
+  "Sliding Window",
+  "Backtracking",
+];
 
 export default function Roadmap() {
-
+  const { user } = useAuth();
   const [concept, setConcept] = useState("");
+  const [weeks, setWeeks] = useState(4);
   const [roadmap, setRoadmap] = useState(null);
+  const [activeHistoryId, setActiveHistoryId] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [checkedQuestions, setCheckedQuestions] = useState({});
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [history, setHistory] = useState([]);
 
-  const handleGenerate = async () => {
-    if (!concept.trim()) return;
+  useEffect(() => {
+    setHistory(loadHistory("roadmap", user?.id));
+  }, [user?.id]);
+
+  const handleGenerate = async (e, overrideConcept) => {
+    e?.preventDefault();
+    const targetConcept = (overrideConcept ?? concept).trim();
+
+    if (!targetConcept) {
+      setError("Please enter a concept or topic.");
+      return;
+    }
+
+    if (overrideConcept) {
+      setConcept(overrideConcept);
+    }
 
     try {
       setLoading(true);
+      setError("");
+      setRoadmap(null);
+      setCheckedQuestions({});
 
-      const result = await generateRoadmap(concept);
+      const result = await generateRoadmap(targetConcept, weeks);
 
-      const clean = result.response
-        .replace("```json", "")
-        .replace("```", "");
+      if (!Array.isArray(result?.levels) || result.levels.length === 0) {
+        throw new Error("Roadmap response is missing levels.");
+      }
 
-      setRoadmap(JSON.parse(clean));
-
+      setRoadmap(result);
+      const entryId = `${Date.now()}`;
+      setActiveHistoryId(entryId);
+      setHistory(
+        saveHistoryItem("roadmap", user?.id, {
+          id: entryId,
+          title: result.title || `${targetConcept} Roadmap`,
+          concept: targetConcept,
+          weeks: result.duration_weeks || weeks,
+          roadmap: result,
+          checkedQuestions: {},
+          createdAt: new Date().toISOString(),
+        })
+      );
+      toast.success(`${weeks}-week roadmap generated!`);
     } catch (err) {
-      console.log(err);
+      console.error(err);
+      const msg =
+        err.response?.data?.detail ||
+        err.message ||
+        "Failed to generate roadmap. Please try again.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div className="min-h-screen bg-gradient-to-b from-sky-50/40 via-white to-slate-50 relative overflow-hidden pb-24">
+  const toggleQuestion = (key) => {
+    setCheckedQuestions((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      if (activeHistoryId) {
+        setHistory(
+          updateHistoryItem("roadmap", user?.id, activeHistoryId, {
+            checkedQuestions: next,
+          })
+        );
+      }
+      return next;
+    });
+  };
 
-      <InteractiveBackground />
+  const totalQuestions = roadmap
+    ? roadmap.levels.reduce(
+        (sum, lvl) =>
+          sum + (Array.isArray(lvl.practice_questions) ? lvl.practice_questions.length : 0),
+        0
+      )
+    : 0;
+  const completedQuestions = Object.values(checkedQuestions).filter(Boolean).length;
+  const completionPct =
+    totalQuestions > 0 ? Math.round((completedQuestions / totalQuestions) * 100) : 0;
+
+  return (
+    <div className="min-h-screen pb-24 bg-gradient-to-b from-sky-50/40 via-white to-slate-50">
+      <Toaster position="top-right" />
       <Navbar />
 
-      {/* Static Ambient Orbs */}
-      <div className="absolute top-28 left-10 w-80 h-80 bg-sky-200/30 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-52 right-10 w-96 h-96 bg-blue-200/25 rounded-full blur-3xl pointer-events-none" />
+      <div className="max-w-5xl mx-auto px-6 pt-36 sm:pt-40">
+        {/* Hero */}
+        <div className="text-center">
+          <div className="inline-flex items-center gap-2 bg-sky-100/80 text-sky-600 px-4 py-2 rounded-full mb-6 font-medium text-sm border border-sky-200/50">
+            <Sparkles size={16} />
+            AI Generated Learning Plans
+          </div>
 
-      <div className="max-w-6xl mx-auto px-6 pt-40 relative z-10">
-
-        {/* Hero Section */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-center"
-        >
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            className="inline-flex items-center gap-2 bg-sky-100 text-sky-700 px-4 py-2 rounded-full mb-6 font-extrabold text-xs border border-sky-200 cursor-default shadow-xs"
-          >
-            <Compass size={18} />
-            AI Powered Learning Paths
-          </motion.div>
-
-          <h1 className="text-5xl md:text-7xl font-extrabold text-slate-800 tracking-tight">
-            🧠 AI <span className="text-sky-500 bg-gradient-to-r from-sky-400 via-sky-500 to-sky-600 bg-clip-text text-transparent">Roadmaps</span>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-slate-900">
+            AI <span className="text-sky-500">Roadmaps</span>
           </h1>
 
-          <p className="text-center text-slate-500 mt-4 text-xl max-w-2xl mx-auto leading-relaxed font-medium">
-            Master any data structure or algorithm concept step-by-step from beginner to expert.
+          <p className="text-lg text-slate-500 mt-4 max-w-2xl mx-auto">
+            Choose a DSA topic and your timeline in weeks to get an optimal
+            step-by-step plan with patterns, milestones, and practice problems.
           </p>
-        </motion.div>
+        </div>
 
-        {/* Input & Action Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.2 }}
-          className="mt-12 max-w-3xl mx-auto flex flex-col sm:flex-row gap-4"
-        >
+        {/* Search + Duration Selector */}
+        <form onSubmit={handleGenerate} className="mt-10">
+          <div className="flex flex-col md:flex-row gap-3">
+            <input
+              value={concept}
+              onChange={(e) => setConcept(e.target.value)}
+              placeholder="e.g. Dynamic Programming, Graphs, System Design..."
+              className="flex-1 h-14 px-5 rounded-2xl border border-sky-200 bg-white shadow-md outline-none focus:ring-2 focus:ring-sky-400 text-slate-800"
+            />
 
-          <input
-            value={concept}
-            onChange={(e) => setConcept(e.target.value)}
-            placeholder="e.g. Dynamic Programming, Graph Theory, Binary Search..."
-            className="
-              flex-1
-              h-14
-              px-6
-              rounded-2xl
-              border
-              border-sky-200
-              bg-white/95
-              backdrop-blur-xl
-              shadow-lg
-              hover:shadow-xl
-              focus:ring-2
-              focus:ring-sky-400
-              outline-none
-              transition-all
-              text-slate-800
-              font-semibold
-              text-sm
-            "
-          />
+            <div className="relative flex items-center md:w-44">
+              <Calendar className="w-4 h-4 text-sky-500 absolute left-4 pointer-events-none" />
+              <select
+                value={weeks}
+                onChange={(e) => setWeeks(Number(e.target.value))}
+                aria-label="Select roadmap duration in weeks"
+                className="w-full h-14 pl-10 pr-4 rounded-2xl border border-sky-200 bg-white text-slate-800 font-semibold shadow-md outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer"
+              >
+                {DURATION_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <motion.button
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.96 }}
-            onClick={handleGenerate}
-            disabled={loading}
-            className="
-              h-14
-              px-8
-              rounded-2xl
-              text-white
-              font-extrabold
-              text-sm
-              liquid-button
-              shadow-lg
-              transition-all
-              cursor-pointer
-              disabled:opacity-60
-              whitespace-nowrap
-            "
-          >
-            {loading ? "Generating..." : "Generate Roadmap ⚡"}
-          </motion.button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="h-14 px-8 rounded-2xl text-white font-semibold bg-gradient-to-r from-sky-500 to-blue-600 shadow-lg hover:scale-[1.02] transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap"
+            >
+              {loading ? "Generating..." : "Generate"}
+            </button>
 
-        </motion.div>
+            {user && (
+              <button
+                type="button"
+                onClick={() => setHistoryOpen(true)}
+                className="h-14 px-5 rounded-2xl border border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-200 text-slate-700 hover:text-sky-600 font-semibold shadow-md inline-flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap"
+              >
+                <History className="w-4 h-4" />
+                <span>History</span>
+                {history.length > 0 && (
+                  <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-700">
+                    {history.length}
+                  </span>
+                )}
+              </button>
+            )}
+          </div>
+        </form>
 
-        {/* Animated Loading Indicator */}
-        {loading && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="mt-12 text-center"
-          >
-            <div className="inline-flex items-center gap-3 bg-white/90 backdrop-blur-xl rounded-2xl px-8 py-5 shadow-xl border border-sky-100">
-              <Brain className="text-sky-500 animate-bounce w-6 h-6" />
-              <span className="font-semibold text-slate-700 text-sm">
-                🧠 Structuring custom AI roadmap for "{concept}"...
+        {user && (
+          <HistoryDrawer
+            open={historyOpen}
+            onClose={() => setHistoryOpen(false)}
+            title="Roadmap History"
+            emptyText="Your generated roadmaps will appear here."
+            items={history}
+            onSelect={(item) => {
+              setConcept(item.concept || "");
+              setWeeks(item.weeks || 4);
+              setRoadmap(item.roadmap || null);
+              setCheckedQuestions(item.checkedQuestions || {});
+              setActiveHistoryId(item.id);
+              setError("");
+              toast.success("Loaded roadmap from history");
+            }}
+            onDelete={(id) => {
+              setHistory(deleteHistoryItem("roadmap", user.id, id));
+              if (activeHistoryId === id) setActiveHistoryId(null);
+            }}
+            onClear={() => {
+              setHistory(clearHistory("roadmap", user.id));
+              setActiveHistoryId(null);
+            }}
+            renderMeta={(item) => (
+              <span className="px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 font-semibold">
+                {item.weeks} week{item.weeks === 1 ? "" : "s"}
               </span>
+            )}
+          />
+        )}
+
+        {/* Quick Topic Chips */}
+        <div className="flex flex-wrap justify-center gap-2 mt-5">
+          {QUICK_TOPICS.map((topic) => (
+            <button
+              key={topic}
+              type="button"
+              disabled={loading}
+              onClick={() => handleGenerate(null, topic)}
+              className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white hover:bg-sky-50 text-slate-600 hover:text-sky-600 border border-slate-200 hover:border-sky-200 transition cursor-pointer disabled:opacity-50"
+            >
+              {topic}
+            </button>
+          ))}
+        </div>
+
+        {/* Error */}
+        {error && (
+          <div className="mt-6 bg-red-50 border border-red-200 text-red-600 px-5 py-3.5 rounded-2xl text-sm font-medium">
+            {error}
+          </div>
+        )}
+
+        {/* Loading State */}
+        {loading && (
+          <div className="mt-10 space-y-4">
+            <div className="bg-white rounded-3xl border border-sky-100 shadow-sm p-6 text-center">
+              <div className="inline-flex items-center gap-2 text-sky-600 font-semibold">
+                <Map className="w-5 h-5 animate-bounce" />
+                Building your {weeks}-week roadmap...
+              </div>
+              <p className="text-xs text-slate-400 mt-1">
+                Sequencing topics, core patterns, milestones, and LeetCode problems
+              </p>
+            </div>
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="h-24 rounded-3xl bg-white border border-slate-100 animate-pulse"
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Roadmap Output */}
+        {!loading && roadmap && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-10 space-y-6"
+          >
+            {/* Summary Banner */}
+            <div className="rounded-3xl bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600 p-7 sm:p-8 text-white shadow-lg">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold">
+                    {roadmap.title}
+                  </h2>
+                  {roadmap.summary && (
+                    <p className="mt-2 text-sky-50/90 max-w-2xl leading-relaxed">
+                      {roadmap.summary}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex sm:flex-col gap-2 shrink-0">
+                  <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/15 border border-white/25 text-sm font-semibold">
+                    <Calendar className="w-4 h-4" />
+                    {roadmap.duration_weeks} week
+                    {roadmap.duration_weeks === 1 ? "" : "s"}
+                  </div>
+                  {roadmap.total_hours && (
+                    <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/15 border border-white/25 text-sm font-semibold">
+                      <Clock className="w-4 h-4" />
+                      {roadmap.total_hours}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {totalQuestions > 0 && (
+                <div className="mt-6 pt-5 border-t border-white/20">
+                  <div className="flex justify-between text-xs font-semibold text-sky-50 mb-2">
+                    <span>
+                      Practice Progress ({completedQuestions} / {totalQuestions} solved)
+                    </span>
+                    <span>{completionPct}%</span>
+                  </div>
+                  <div className="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-white rounded-full transition-all duration-500"
+                      style={{ width: `${completionPct}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Stage Blocks */}
+            <div className="space-y-4">
+              {roadmap.levels.map((level, index) => (
+                <RoadmapBlock
+                  key={`${level.level}-${index}`}
+                  level={level}
+                  index={index}
+                  defaultOpen={index === 0}
+                  checkedQuestions={checkedQuestions}
+                  onToggleQuestion={toggleQuestion}
+                />
+              ))}
             </div>
           </motion.div>
         )}
-
-        {/* Roadmap Levels Display */}
-        {roadmap && !loading && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5 }}
-            className="mt-12 space-y-6 max-w-4xl mx-auto"
-          >
-            {roadmap.levels.map((level, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 25 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: index * 0.1 }}
-              >
-                <RoadmapBlock level={level} />
-              </motion.div>
-            ))}
-          </motion.div>
-        )}
-
       </div>
-
     </div>
   );
 }

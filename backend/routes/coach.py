@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 import google.generativeai as genai
 import os
@@ -18,31 +18,16 @@ model = genai.GenerativeModel("gemini-2.5-flash")
 # HELPER
 # --------------------------------
 
-def extract_json(text):
-
-    text = text.replace("```json", "")
-    text = text.replace("```", "")
-    text = text.strip()
+def extract_json(text: str):
+    cleaned = (text or "").replace("```json", "").replace("```", "").strip()
 
     try:
-        return json.loads(text)
-
+        return json.loads(cleaned)
     except Exception:
-
-        match = re.search(
-            r"\{.*\}",
-            text,
-            re.DOTALL
-        )
-
+        match = re.search(r"\{.*\}", cleaned, re.DOTALL)
         if match:
-            return json.loads(
-                match.group()
-            )
-
-        raise Exception(
-            "Invalid JSON from Gemini"
-        )
+            return json.loads(match.group())
+        raise ValueError("Invalid JSON from Gemini")
 
 
 # --------------------------------
@@ -54,9 +39,9 @@ class ProblemRequest(BaseModel):
 
 
 @router.post("/analyze-problem")
-async def analyze_problem(
-    data: ProblemRequest
-):
+def analyze_problem(data: ProblemRequest):
+    if not data.problem.strip():
+        raise HTTPException(status_code=400, detail="Problem statement is required.")
 
     prompt = f"""
 Analyze this LeetCode problem.
@@ -64,14 +49,15 @@ Analyze this LeetCode problem.
 Problem:
 {data.problem}
 
-Return ONLY valid JSON.
+Return ONLY valid JSON:
 
 {{
-  "title":"",
-  "difficulty":"",
-  "summary":"",
-  "topics":[],
-  "hints":[
+  "title": "",
+  "difficulty": "",
+  "summary": "",
+  "topics": [],
+  "complexity": "",
+  "hints": [
     "",
     "",
     ""
@@ -79,13 +65,14 @@ Return ONLY valid JSON.
 }}
 """
 
-    response = model.generate_content(
-        prompt
-    )
-
-    return extract_json(
-        response.text
-    )
+    try:
+        response = model.generate_content(prompt)
+        return extract_json(response.text)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Failed to analyze problem: {exc}",
+        )
 
 
 # --------------------------------
@@ -97,25 +84,30 @@ class ExplainRequest(BaseModel):
     language: str = "Python"
 
 
-@router.post(
-    "/analyze-problem/explain"
-)
-async def explain_problem(
-    data: ExplainRequest
-):
+@router.post("/analyze-problem/explain")
+def explain_problem(data: ExplainRequest):
+    if not data.input.strip():
+        raise HTTPException(status_code=400, detail="Problem statement is required.")
 
-    target_lang = data.language if data.language else "Python"
+    language = (data.language or "Python").strip() or "Python"
 
     prompt = f"""
-You are an expert LeetCode mentor. Analyze the problem and provide a clear direct explanation, a step-by-step guide, exact time and space complexity, and an optimal solution code written strictly in {target_lang}.
+You are an expert LeetCode mentor. Analyze the problem and provide:
+1. A clear direct explanation of the intuition and core algorithm.
+2. A step-by-step guide.
+3. Exact time and space complexity.
+4. Complete, optimal, working solution code written in {language}.
+5. A concise animated walkthrough storyboard ("animation_steps") of 5 to 7 frames illustrating the algorithm running on a small concrete example.
 
 Problem:
-
 {data.input}
 
-Return ONLY valid JSON matching this exact structure:
+Target programming language: {language}
+
+Return ONLY strictly valid JSON matching this exact structure (no markdown fences):
 
 {{
+  "language": "{language}",
   "logic": "Direct explanation of the intuition and core algorithm behind the optimal solution.",
   "steps": [
     "Step 1: Check inputs/edge cases and initialize pointers or data structures.",
@@ -127,43 +119,58 @@ Return ONLY valid JSON matching this exact structure:
     "time": "O(N) - Linear time complexity because...",
     "space": "O(1) - Constant space because..."
   }},
-  "solution_code": "Complete optimal working solution code written in {target_lang} with concise inline comments",
-  "language": "{target_lang}"
+  "solution_code": "// Complete optimal working solution in {language}",
+  "animation_steps": [
+    {{
+      "title": "Initialize",
+      "description": "Start with sample input nums = [2, 7, 11, 15], target = 9 and empty map.",
+      "array": ["2", "7", "11", "15"],
+      "highlight_indices": [0],
+      "pointers": {{"i": 0}},
+      "state": {{"target": "9", "map": "{{}}"}}
+    }}
+  ]
 }}
 
-Requirements:
-1. "logic": A direct, clear, intuitive explanation of the core concept.
-2. "steps": A clear list of sequential steps guiding through the algorithm.
-3. "complexity": Clear Time Complexity with Big-O notation O(...) and short explanation, and Space Complexity with Big-O notation O(...).
-4. "solution_code": Complete optimal working code written in {target_lang}.
-5. Return strictly valid JSON only. Do not enclose in markdown blocks.
+Rules:
+- "solution_code" MUST be written in {language}.
+- "animation_steps" MUST have 5 to 7 clear frames showing the algorithm evolving on one small concrete example.
+- Keep "array" items short strings (<= 8 chars each, max 8 elements). If the problem doesn't use an array, represent nodes/chars/values as short strings.
+- "highlight_indices" are 0-based integer indices into "array".
+- "pointers" maps short pointer names (e.g. "i", "l", "r", "mid") to integer indices in "array".
+- "state" maps short variable names to concise string values.
+- Return strictly valid JSON only.
 """
 
-    response = model.generate_content(
-        prompt
-    )
+    try:
+        response = model.generate_content(prompt)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Failed to generate explanation: {exc}",
+        )
 
     try:
-
-        res_data = extract_json(response.text)
-        if isinstance(res_data, dict):
-            res_data["language"] = target_lang
-        return res_data
-
+        result = extract_json(response.text)
+        result["language"] = result.get("language") or language
+        if not isinstance(result.get("animation_steps"), list):
+            result["animation_steps"] = []
+        return result
     except Exception:
-
-        # fallback if Gemini
-        # returns invalid JSON
-
         return {
+            "language": language,
             "logic": response.text,
-            "steps": ["Step 1: Parse input", "Step 2: Process algorithm", "Step 3: Return result"],
+            "steps": [
+                "Step 1: Parse input",
+                "Step 2: Process algorithm",
+                "Step 3: Return result",
+            ],
             "complexity": {
                 "time": "O(N) - Linear time complexity",
-                "space": "O(1) - Constant auxiliary space"
+                "space": "O(1) - Constant auxiliary space",
             },
             "solution_code": "",
-            "language": target_lang
+            "animation_steps": [],
         }
 
 
@@ -171,43 +178,28 @@ Requirements:
 # RUN CODE
 # --------------------------------
 
-class RunCodeRequest(
-    BaseModel
-):
+class RunCodeRequest(BaseModel):
     code: str
     language: str
 
-@router.post(
-    "/analyze-problem/run-code"
-)
-async def run_code(
-    data: RunCodeRequest
-):
 
+@router.post("/analyze-problem/run-code")
+def run_code(data: RunCodeRequest):
     code = data.code.strip()
 
-    if (
-        code == ""
-        or
-        code == "// Write your solution here..."
-    ):
-
+    if code == "" or code == "// Write your solution here...":
         return {
             "success": False,
-            "message":
-            "Please write some code first."
+            "message": "Please write some code first.",
         }
 
     if len(code) < 30:
-
         return {
             "success": False,
-            "message":
-            "Code looks incomplete."
+            "message": "Code looks incomplete.",
         }
 
     return {
         "success": True,
-        "message":
-        "🎉 You are correct!"
+        "message": "Code submitted.",
     }

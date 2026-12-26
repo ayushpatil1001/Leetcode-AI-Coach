@@ -1,54 +1,49 @@
 import { motion } from "framer-motion";
-import ProfileCompletion from "./ProfileCompletion";
 
 export default function ProfileCard({ dashboard }) {
-  if (!dashboard?.profile?.matchedUser) return null;
+  const user = dashboard?.profile?.matchedUser;
+  if (!user) return null;
 
-  const user = dashboard.profile.matchedUser;
   const profile = user.profile || {};
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      className="liquid-glass rounded-3xl p-8 shadow-2xl relative overflow-hidden"
+      className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6"
     >
-      <div className="flex flex-col items-center">
+      <div className="flex flex-col items-center text-center">
         <img
-          src={profile.userAvatar || "https://assets.leetcode.com/users/default_avatar.jpg"}
-          alt="avatar"
-          className="w-32 h-32 rounded-full border-4 border-sky-400 shadow-xl object-cover"
+          src={profile.userAvatar}
+          alt={user.username}
+          className="w-24 h-24 rounded-full border-4 border-sky-100 shadow-md object-cover bg-slate-100"
         />
 
-        <h2 className="text-2xl font-extrabold text-slate-800 mt-5 text-center tracking-tight">
+        <h2 className="text-xl font-extrabold text-slate-900 mt-4">
           {profile.realName || user.username}
         </h2>
 
-        <p className="text-slate-500 font-medium mt-1">@{user.username}</p>
+        <p className="text-sm text-slate-500 mt-0.5">@{user.username}</p>
 
-        <div className="mt-6 w-full grid grid-cols-2 gap-4">
-          <div className="bg-sky-50/90 rounded-2xl p-4 text-center border border-sky-100">
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-              Reputation
-            </p>
-            <h3 className="text-2xl font-bold text-sky-600 mt-1">
-              {profile.reputation || 0}
+        {profile.countryName && (
+          <p className="text-xs text-slate-400 mt-1">{profile.countryName}</p>
+        )}
+
+        <div className="mt-5 w-full grid grid-cols-2 gap-3">
+          <div className="bg-sky-50 border border-sky-100 rounded-2xl p-3">
+            <p className="text-xs font-medium text-slate-500">Reputation</p>
+            <h3 className="text-lg font-bold text-slate-900 mt-0.5">
+              {profile.reputation ?? 0}
             </h3>
           </div>
 
-          <div className="bg-sky-50/90 rounded-2xl p-4 text-center border border-sky-100">
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-              Ranking
-            </p>
-            <h3 className="text-2xl font-bold text-sky-600 mt-1">
-              #{profile.ranking ? profile.ranking.toLocaleString() : "N/A"}
+          <div className="bg-indigo-50 border border-indigo-100 rounded-2xl p-3">
+            <p className="text-xs font-medium text-slate-500">Global Rank</p>
+            <h3 className="text-lg font-bold text-slate-900 mt-0.5">
+              {profile.ranking ? `#${profile.ranking.toLocaleString()}` : "—"}
             </h3>
           </div>
         </div>
-      </div>
-
-      <div className="mt-6">
-        <ProfileCompletion percentage={82} />
       </div>
     </motion.div>
   );

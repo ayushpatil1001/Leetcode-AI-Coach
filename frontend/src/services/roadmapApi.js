@@ -1,18 +1,10 @@
-import axios from "axios";
+import api from "./api";
 
-const API_URL =
-  "http://localhost:8000/api/generate-roadmap";
-
-export const generateRoadmap = async (
-  concept
-) => {
-
-  const response = await axios.post(
-    API_URL,
-    {
-      concept
-    }
-  );
+export const generateRoadmap = async (concept, weeks = 4) => {
+  const response = await api.post("/api/generate-roadmap", {
+    concept,
+    weeks: Number(weeks) || 4,
+  });
 
   return response.data;
 };

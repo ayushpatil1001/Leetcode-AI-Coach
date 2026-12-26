@@ -48,21 +48,11 @@ def register(
     )
 
     db.add(new_user)
-    db.commit()
-    db.refresh(new_user)
 
-    token = create_access_token({
-        "user_id": new_user.id
-    })
+    db.commit()
 
     return {
-        "message": "registered",
-        "token": token,
-        "user": {
-            "id": new_user.id,
-            "name": new_user.full_name,
-            "email": new_user.email
-        }
+        "message": "registered"
     }
 
 

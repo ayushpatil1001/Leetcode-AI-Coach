@@ -1,149 +1,256 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, BookOpen, Code2 } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  CheckCircle2,
+  ChevronDown,
+  Circle,
+  Clock,
+  ExternalLink,
+  Layers,
+  Target,
+} from "lucide-react";
 
-export default function RoadmapBlock({ level }) {
-  const [open, setOpen] = useState(false);
+const DIFF_COLORS = {
+  Easy: "bg-emerald-100 text-emerald-700 border-emerald-200",
+  Medium: "bg-amber-100 text-amber-700 border-amber-200",
+  Hard: "bg-rose-100 text-rose-700 border-rose-200",
+};
+
+const LEVEL_STYLES = {
+  Beginner: "from-emerald-500 to-green-600",
+  Intermediate: "from-sky-500 to-blue-600",
+  Advanced: "from-indigo-500 to-violet-600",
+  Expert: "from-amber-500 to-orange-600",
+};
+
+export default function RoadmapBlock({
+  level,
+  index,
+  defaultOpen = false,
+  checkedQuestions,
+  onToggleQuestion,
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+
+  const topics = Array.isArray(level.topics) ? level.topics : [];
+  const patterns = Array.isArray(level.core_patterns) ? level.core_patterns : [];
+  const milestones = Array.isArray(level.milestones) ? level.milestones : [];
+  const questions = Array.isArray(level.practice_questions)
+    ? level.practice_questions
+    : [];
+
+  const doneCount = questions.filter((q, qIdx) => {
+    const key = `${index}-${qIdx}`;
+    return Boolean(checkedQuestions?.[key]);
+  }).length;
+
+  const badgeGradient =
+    LEVEL_STYLES[level.level] || "from-sky-500 to-blue-600";
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -3, scale: 1.005 }}
-      transition={{ duration: 0.3 }}
-      className="
-        liquid-glass
-        rounded-3xl
-        border
-        border-sky-200/90
-        shadow-xl
-        hover:shadow-2xl
-        overflow-hidden
-      "
-    >
+    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition overflow-hidden">
       <button
-        onClick={() => setOpen(!open)}
-        className="
-          w-full
-          p-6
-          flex
-          justify-between
-          items-center
-          cursor-pointer
-          hover:bg-sky-50/50
-          transition-colors
-          text-left
-        "
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className="w-full p-6 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-slate-50/50 transition"
       >
-        <div className="flex items-center gap-4">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-sky-600 text-white font-extrabold flex items-center justify-center shadow-md flex-shrink-0">
-            <BookOpen className="w-5 h-5" />
+        <div className="flex items-center gap-4 min-w-0">
+          <div
+            className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${badgeGradient} text-white font-extrabold flex items-center justify-center shadow-sm shrink-0`}
+          >
+            {index + 1}
           </div>
-          <div>
-            <h2 className="text-2xl font-extrabold text-slate-800 tracking-tight">
-              {level.level}
-            </h2>
-            <p className="text-xs font-bold text-sky-600 mt-1">
-              ⏱️ {level.estimated_hours}
-            </p>
+
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                {level.level}
+              </h2>
+              {level.weeks_range && (
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                  {level.weeks_range}
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs sm:text-sm text-slate-500">
+              {level.estimated_hours && (
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5 text-sky-500" />
+                  {level.estimated_hours}
+                </span>
+              )}
+              {questions.length > 0 && (
+                <span className="inline-flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                  {doneCount} / {questions.length} solved
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-sky-100/90 text-sky-700">
-          <ChevronDown
-            className={`
-              w-5 h-5
-              transition-transform
-              duration-300
-              ${open ? "rotate-180" : ""}
-            `}
-          />
-        </div>
+        <ChevronDown
+          className={`w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200 ${
+            open ? "rotate-180 text-sky-600" : ""
+          }`}
+        />
       </button>
 
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {open && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="border-t border-sky-100 p-6 bg-white/70 backdrop-blur-md space-y-6"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="overflow-hidden border-t border-slate-100"
           >
-            <p className="text-slate-700 leading-relaxed text-sm font-medium">
-              {level.description}
-            </p>
+            <div className="p-6 space-y-6">
+              {level.description && (
+                <p className="text-slate-600 leading-relaxed">
+                  {level.description}
+                </p>
+              )}
 
-            {/* Topics */}
-            {level.topics && level.topics.length > 0 && (
-              <div>
-                <h3 className="text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-3">
-                  Core Topics
-                </h3>
-                <div className="grid sm:grid-cols-2 gap-2.5">
-                  {level.topics.map((topic, index) => (
-                    <motion.div
-                      key={index}
-                      whileHover={{ scale: 1.02, x: 2 }}
-                      className="
-                        bg-white/95
-                        p-3.5
-                        rounded-2xl
-                        border
-                        border-sky-100
-                        text-slate-800
-                        font-bold
-                        text-xs
-                        shadow-2xs
-                        flex
-                        items-center
-                        gap-2.5
-                      "
-                    >
-                      <span className="w-2.5 h-2.5 rounded-full bg-sky-500 shadow-xs" />
-                      {topic}
-                    </motion.div>
-                  ))}
+              {/* Core Patterns */}
+              {patterns.length > 0 && (
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
+                    <Layers className="w-3.5 h-3.5 text-sky-500" />
+                    Core Patterns
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {patterns.map((pattern, idx) => (
+                      <span
+                        key={idx}
+                        className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100"
+                      >
+                        {pattern}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Practice Questions */}
-            {level.practice_questions && level.practice_questions.length > 0 && (
-              <div>
-                <h3 className="text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                  <Code2 className="w-4 h-4 text-sky-500" /> Recommended Problems
-                </h3>
-                <div className="space-y-2">
-                  {level.practice_questions.map((q, index) => (
-                    <motion.div
-                      key={index}
-                      whileHover={{ scale: 1.01, x: 3 }}
-                      className="
-                        bg-gradient-to-r
-                        from-sky-50/90
-                        to-blue-50/70
-                        p-3.5
-                        rounded-2xl
-                        border
-                        border-sky-100
-                        text-sky-950
-                        font-bold
-                        text-xs
-                        shadow-2xs
-                      "
-                    >
-                      {q}
-                    </motion.div>
-                  ))}
+              {/* Topics */}
+              {topics.length > 0 && (
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
+                    Topics to Learn
+                  </h3>
+                  <div className="grid sm:grid-cols-2 gap-2.5">
+                    {topics.map((topic, idx) => (
+                      <div
+                        key={idx}
+                        className="bg-sky-50/70 border border-sky-100 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700"
+                      >
+                        {topic}
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
+              {/* Milestones */}
+              {milestones.length > 0 && (
+                <div className="bg-amber-50/60 border border-amber-100 rounded-2xl p-4">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-amber-700 mb-2 flex items-center gap-1.5">
+                    <Target className="w-3.5 h-3.5" />
+                    Stage Milestone
+                  </h3>
+                  <ul className="space-y-1.5 text-sm text-slate-700 list-disc list-inside">
+                    {milestones.map((m, idx) => (
+                      <li key={idx}>{m}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Practice Questions */}
+              {questions.length > 0 && (
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
+                    Practice Questions
+                  </h3>
+                  <div className="space-y-2.5">
+                    {questions.map((q, qIdx) => {
+                      const isObj = typeof q === "object" && q !== null;
+                      const title = isObj ? q.title : String(q);
+                      const difficulty = isObj ? q.difficulty : null;
+                      const focus = isObj ? q.focus : null;
+                      const key = `${index}-${qIdx}`;
+                      const checked = Boolean(checkedQuestions?.[key]);
+                      const searchUrl = `https://leetcode.com/problemset/?search=${encodeURIComponent(
+                        title
+                      )}`;
+
+                      return (
+                        <div
+                          key={qIdx}
+                          className={`flex items-start justify-between gap-3 p-3.5 rounded-xl border transition ${
+                            checked
+                              ? "bg-emerald-50/50 border-emerald-200"
+                              : "bg-slate-50/60 border-slate-200/70 hover:border-sky-200"
+                          }`}
+                        >
+                          <div className="flex items-start gap-3 min-w-0">
+                            <button
+                              type="button"
+                              onClick={() => onToggleQuestion?.(key)}
+                              aria-label={
+                                checked ? "Mark incomplete" : "Mark solved"
+                              }
+                              className="mt-0.5 text-slate-400 hover:text-emerald-600 transition cursor-pointer shrink-0"
+                            >
+                              {checked ? (
+                                <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                              ) : (
+                                <Circle className="w-5 h-5" />
+                              )}
+                            </button>
+                            <div className="min-w-0">
+                              <a
+                                href={searchUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className={`inline-flex items-center gap-1.5 font-semibold text-sm hover:text-sky-600 transition ${
+                                  checked
+                                    ? "line-through text-slate-400"
+                                    : "text-slate-800"
+                                }`}
+                              >
+                                {title}
+                                <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-60" />
+                              </a>
+                              {focus && (
+                                <p className="text-xs text-slate-500 mt-0.5">
+                                  {focus}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          {difficulty && (
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border shrink-0 ${
+                                DIFF_COLORS[difficulty] ||
+                                "bg-slate-100 text-slate-600 border-slate-200"
+                              }`}
+                            >
+                              {difficulty}
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
-
-    </motion.div>
+    </div>
   );
 }
