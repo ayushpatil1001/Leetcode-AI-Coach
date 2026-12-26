@@ -4,9 +4,9 @@ const envUrl = import.meta.env.VITE_API_URL?.trim();
 const isPlaceholder =
   !envUrl || envUrl.includes("your-backend.up.railway.app");
 
-export const API_BASE_URL = (
-  isPlaceholder ? "http://localhost:8000" : envUrl
-).replace(/\/+$/, "");
+// Default to same-origin relative URLs so Vercel Services rewrites (/api, /uploads)
+// and Vite dev proxy both work without hardcoding localhost:8000.
+export const API_BASE_URL = (isPlaceholder ? "" : envUrl).replace(/\/+$/, "");
 
 const api = axios.create({
   baseURL: API_BASE_URL,

@@ -6,7 +6,7 @@ from utils.auth import get_current_user_id
 
 router = APIRouter()
 
-UPLOAD_DIR = "uploads"
+UPLOAD_DIR = "/tmp/uploads" if os.getenv("VERCEL") else "uploads"
 ALLOWED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
 

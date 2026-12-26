@@ -23,10 +23,11 @@ from routes.leetcode import router as leetcode_router
 from routes.leetcode_graph import router as graph_router
 from routes.dashboard import router as dashboard_router
 
-# Ensure uploads directory exists
-os.makedirs("uploads", exist_ok=True)
+# Ensure uploads directory exists (fall back to /tmp on read-only serverless filesystems)
+UPLOAD_DIR = "/tmp/uploads" if os.getenv("VERCEL") else "uploads"
+os.makedirs(UPLOAD_DIR, exist_ok=True)
 
-# Create SQLite tables
+# Create tables
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
@@ -37,7 +38,7 @@ app = FastAPI(
 
 app.mount(
     "/uploads",
-    StaticFiles(directory="uploads"),
+    StaticFiles(directory=UPLOAD_DIR),
     name="uploads"
 )
 
