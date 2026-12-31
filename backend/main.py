@@ -12,6 +12,7 @@ from database import Base, engine
 
 # Models (important for table creation)
 from models.user import User
+from models.history import HistoryItem
 
 # Routers
 from routes.roadmap import router as roadmap_router
@@ -22,6 +23,8 @@ from routes.upload import router as upload_router
 from routes.leetcode import router as leetcode_router
 from routes.leetcode_graph import router as graph_router
 from routes.dashboard import router as dashboard_router
+from routes.history import router as history_router
+from routes.admin import router as admin_router
 
 # Ensure uploads directory exists (fall back to /tmp on read-only serverless filesystems)
 UPLOAD_DIR = "/tmp/uploads" if os.getenv("VERCEL") else "uploads"
@@ -105,13 +108,21 @@ app.include_router(
 )
 
 app.include_router(
-
     dashboard_router,
-
     prefix="/api/dashboard",
-
     tags=["Dashboard"]
+)
 
+app.include_router(
+    history_router,
+    prefix="/api/history",
+    tags=["History"]
+)
+
+app.include_router(
+    admin_router,
+    prefix="/api/admin",
+    tags=["Admin"]
 )
 
 

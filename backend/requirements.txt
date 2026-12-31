@@ -32,6 +32,8 @@ idna==3.18
 passlib==1.7.4
 proto-plus==1.28.0
 protobuf==5.29.6
+psycopg==3.3.11
+psycopg-binary==3.3.11
 pyasn1==0.6.3
 pyasn1_modules==0.4.2
 pycparser==3.0

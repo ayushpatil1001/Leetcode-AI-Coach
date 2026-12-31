@@ -10,6 +10,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Profile from "./pages/Profile";
 import Dashboard from "./pages/Dashboard";
+import Admin from "./pages/Admin";
 
 function App() {
   return (
@@ -101,7 +102,12 @@ function App() {
                     <Dashboard/>
                 </ProtectedRoute>
             }
-        />
+          />
+
+          <Route
+            path="/admin"
+            element={<Admin />}
+          />
 
           <Route
             path="*"

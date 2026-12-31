@@ -1,9 +1,8 @@
-from sqlalchemy import Column
-from sqlalchemy import Integer
-from sqlalchemy import String
-from sqlalchemy import Text
+from sqlalchemy import BigInteger, Column, DateTime, Integer, String, Text, func
 
 from database import Base
+
+IDType = BigInteger().with_variant(Integer, "sqlite")
 
 
 class User(Base):
@@ -11,25 +10,25 @@ class User(Base):
     __tablename__ = "users"
 
     id = Column(
-        Integer,
+        IDType,
         primary_key=True,
-        index=True
+        index=True,
     )
 
     full_name = Column(
         String,
-        nullable=False
+        nullable=False,
     )
 
     email = Column(
         String,
         unique=True,
-        nullable=False
+        nullable=False,
     )
 
     password_hash = Column(
         String,
-        nullable=False
+        nullable=False,
     )
 
     # =====================
@@ -38,75 +37,88 @@ class User(Base):
 
     avatar_url = Column(
         String,
-        nullable=True
+        nullable=True,
     )
 
     banner_url = Column(
         String,
-        nullable=True
+        nullable=True,
     )
 
     headline = Column(
         String,
-        nullable=True
+        nullable=True,
     )
 
     bio = Column(
         Text,
-        nullable=True
+        nullable=True,
     )
 
     phone = Column(
         String,
-        nullable=True
+        nullable=True,
     )
 
     location = Column(
         String,
-        nullable=True
+        nullable=True,
     )
 
     university = Column(
         String,
-        nullable=True
+        nullable=True,
     )
 
     degree = Column(
         String,
-        nullable=True
+        nullable=True,
     )
 
     graduation_year = Column(
         String,
-        nullable=True
+        nullable=True,
     )
 
     github_username = Column(
         String,
-        nullable=True
+        nullable=True,
     )
 
     leetcode_username = Column(
         String,
-        nullable=True
+        nullable=True,
     )
 
     linkedin_url = Column(
         String,
-        nullable=True
+        nullable=True,
     )
 
     portfolio_url = Column(
         String,
-        nullable=True
+        nullable=True,
     )
 
     skills = Column(
         Text,
-        nullable=True
+        nullable=True,
     )
 
     interests = Column(
         Text,
-        nullable=True
+        nullable=True,
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+
+    updated_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
     )

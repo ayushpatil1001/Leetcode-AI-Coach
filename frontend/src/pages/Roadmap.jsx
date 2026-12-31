@@ -9,12 +9,12 @@ import HistoryDrawer from "../components/HistoryDrawer";
 import { useAuth } from "../context/AuthContext";
 import { generateRoadmap } from "../services/roadmapApi";
 import {
-  clearHistory,
-  deleteHistoryItem,
-  loadHistory,
-  saveHistoryItem,
-  updateHistoryItem,
-} from "../services/historyStorage";
+  clearAllHistory,
+  createHistoryItem,
+  fetchHistory,
+  patchHistoryItem,
+  removeHistoryItem,
+} from "../services/historyApi";
 
 const DURATION_OPTIONS = [
   { value: 1, label: "1 Week" },
@@ -48,7 +48,22 @@ export default function Roadmap() {
   const [history, setHistory] = useState([]);
 
   useEffect(() => {
-    setHistory(loadHistory("roadmap", user?.id));
+    let active = true;
+    if (user?.id) {
+      fetchHistory("roadmap")
+        .then((items) => {
+          if (active) setHistory(items);
+        })
+        .catch(() => {
+          if (active) setHistory([]);
+        });
+    } else {
+      setHistory([]);
+      setHistoryOpen(false);
+    }
+    return () => {
+      active = false;
+    };
   }, [user?.id]);
 
   const handleGenerate = async (e, overrideConcept) => {
@@ -77,19 +92,22 @@ export default function Roadmap() {
       }
 
       setRoadmap(result);
-      const entryId = `${Date.now()}`;
-      setActiveHistoryId(entryId);
-      setHistory(
-        saveHistoryItem("roadmap", user?.id, {
-          id: entryId,
-          title: result.title || `${targetConcept} Roadmap`,
+      if (user?.id) {
+        const title = result.title || `${targetConcept} Roadmap`;
+        const payload = {
           concept: targetConcept,
           weeks: result.duration_weeks || weeks,
           roadmap: result,
           checkedQuestions: {},
-          createdAt: new Date().toISOString(),
-        })
-      );
+        };
+        try {
+          const saved = await createHistoryItem("roadmap", title, payload);
+          setActiveHistoryId(saved.id);
+          setHistory((prev) => [saved, ...prev]);
+        } catch (histErr) {
+          console.error("Failed to save roadmap history:", histErr);
+        }
+      }
       toast.success(`${weeks}-week roadmap generated!`);
     } catch (err) {
       console.error(err);
@@ -107,12 +125,19 @@ export default function Roadmap() {
   const toggleQuestion = (key) => {
     setCheckedQuestions((prev) => {
       const next = { ...prev, [key]: !prev[key] };
-      if (activeHistoryId) {
-        setHistory(
-          updateHistoryItem("roadmap", user?.id, activeHistoryId, {
-            checkedQuestions: next,
-          })
+      if (user?.id && activeHistoryId) {
+        setHistory((items) =>
+          items.map((entry) =>
+            entry.id === activeHistoryId
+              ? { ...entry, checkedQuestions: next }
+              : entry
+          )
         );
+        patchHistoryItem("roadmap", activeHistoryId, {
+          checkedQuestions: next,
+        }).catch(() => {
+          // silent background sync retry not needed
+        });
       }
       return next;
     });
@@ -222,13 +247,23 @@ export default function Roadmap() {
               setError("");
               toast.success("Loaded roadmap from history");
             }}
-            onDelete={(id) => {
-              setHistory(deleteHistoryItem("roadmap", user.id, id));
-              if (activeHistoryId === id) setActiveHistoryId(null);
+            onDelete={async (id) => {
+              try {
+                await removeHistoryItem("roadmap", id);
+                setHistory((prev) => prev.filter((item) => item.id !== id));
+                if (activeHistoryId === id) setActiveHistoryId(null);
+              } catch {
+                toast.error("Failed to delete roadmap");
+              }
             }}
-            onClear={() => {
-              setHistory(clearHistory("roadmap", user.id));
-              setActiveHistoryId(null);
+            onClear={async () => {
+              try {
+                await clearAllHistory("roadmap");
+                setHistory([]);
+                setActiveHistoryId(null);
+              } catch {
+                toast.error("Failed to clear history");
+              }
             }}
             renderMeta={(item) => (
               <span className="px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 font-semibold">

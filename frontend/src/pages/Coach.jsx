@@ -8,11 +8,11 @@ import Navbar from "../components/Navbar";
 import { useAuth } from "../context/AuthContext";
 import { analyzeProblem, explainProblem } from "../services/coachApi";
 import {
-  clearHistory,
-  deleteHistoryItem,
-  loadHistory,
-  saveHistoryItem,
-} from "../services/historyStorage";
+  clearAllHistory,
+  createHistoryItem,
+  fetchHistory,
+  removeHistoryItem,
+} from "../services/historyApi";
 
 import toast, { Toaster } from "react-hot-toast";
 import {
@@ -87,12 +87,22 @@ export default function Coach() {
   const [history, setHistory] = useState([]);
 
   useEffect(() => {
+    let active = true;
     if (user?.id) {
-      setHistory(loadHistory("coach", user.id));
+      fetchHistory("coach")
+        .then((items) => {
+          if (active) setHistory(items);
+        })
+        .catch(() => {
+          if (active) setHistory([]);
+        });
     } else {
       setHistory([]);
       setHistoryOpen(false);
     }
+    return () => {
+      active = false;
+    };
   }, [user?.id]);
 
   const handleAnalyze = async (e) => {
@@ -147,20 +157,23 @@ export default function Coach() {
       }
 
       if (user?.id && (analysisOk || explainOk)) {
-        const entry = {
-          id: `${Date.now()}`,
-          title:
-            (analysisOk && analysisRes.value?.title) ||
-            input.trim().slice(0, 60),
+        const title =
+          (analysisOk && analysisRes.value?.title) ||
+          input.trim().slice(0, 60);
+        const payload = {
           difficulty: analysisOk ? analysisRes.value?.difficulty : null,
           language:
             (explainOk && expRes.value?.language) || language,
           input: input.trim(),
           analysis: analysisOk ? analysisRes.value : null,
           explanation: explainOk ? expRes.value : null,
-          createdAt: new Date().toISOString(),
         };
-        setHistory(saveHistoryItem("coach", user.id, entry));
+        try {
+          const saved = await createHistoryItem("coach", title, payload);
+          setHistory((prev) => [saved, ...prev]);
+        } catch (histErr) {
+          console.error("Failed to save coach history:", histErr);
+        }
       }
 
       if (analysisOk && explainOk) {
@@ -275,8 +288,22 @@ export default function Coach() {
               setExplanation(item.explanation || null);
               toast.success("Loaded from history");
             }}
-            onDelete={(id) => setHistory(deleteHistoryItem("coach", user.id, id))}
-            onClear={() => setHistory(clearHistory("coach", user.id))}
+            onDelete={async (id) => {
+              try {
+                await removeHistoryItem("coach", id);
+                setHistory((prev) => prev.filter((item) => item.id !== id));
+              } catch {
+                toast.error("Failed to delete history item");
+              }
+            }}
+            onClear={async () => {
+              try {
+                await clearAllHistory("coach");
+                setHistory([]);
+              } catch {
+                toast.error("Failed to clear history");
+              }
+            }}
             renderMeta={(item) => (
               <>
                 {item.language && (
