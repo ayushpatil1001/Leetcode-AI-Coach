@@ -94,17 +94,17 @@ export default function Dashboard() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50 to-indigo-50">
         <Navbar />
-        <div className="min-h-screen flex items-center justify-center px-6 pt-24">
-          <div className="bg-white rounded-3xl shadow-xl border border-slate-100 p-10 max-w-lg w-full text-center">
-            <div className="text-6xl">🚀</div>
-            <h1 className="text-3xl font-extrabold text-slate-900 mt-5">
+        <div className="min-h-screen flex items-center justify-center px-4 sm:px-6 pt-28 pb-12">
+          <div className="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-10 max-w-lg w-full text-center">
+            <div className="text-5xl sm:text-6xl">🚀</div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-4 sm:mt-5">
               Connect Your LeetCode Account
             </h1>
-            <p className="mt-3 text-slate-500 leading-relaxed">
+            <p className="mt-3 text-sm sm:text-base text-slate-500 leading-relaxed">
               Add your LeetCode username in your profile to unlock your full
               analytics dashboard.
             </p>
-            <div className="mt-6 grid grid-cols-2 gap-2.5 text-left text-sm text-slate-600 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left text-sm text-slate-600 bg-slate-50 p-4 rounded-2xl border border-slate-100">
               <div>✅ 365-Day Heatmap</div>
               <div>✅ Solved Analytics</div>
               <div>✅ Top Topics</div>

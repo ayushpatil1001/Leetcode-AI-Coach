@@ -56,13 +56,13 @@ export default function HistoryDrawer({
             className="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col z-10"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100 shrink-0">
+            <div className="flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-100 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-sky-50 text-sky-600">
                   <History className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-extrabold text-slate-900">
+                  <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
                     {title}
                   </h2>
                   <p className="text-xs text-slate-500">
@@ -75,14 +75,14 @@ export default function HistoryDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label="Close history"
-                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                className="p-2.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Items */}
-            <div className="flex-1 overflow-y-auto p-5 space-y-3">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3">
               {items.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-16 text-slate-400">
                   <History className="w-10 h-10 mb-3 opacity-40" />

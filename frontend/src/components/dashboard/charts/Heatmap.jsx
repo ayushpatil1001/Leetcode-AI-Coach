@@ -133,14 +133,14 @@ export default function ContributionHeatmap({ dashboard }) {
     }, [dashboard]);
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition p-6 sm:p-7">
+    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition p-5 sm:p-7">
       {/* Header Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-5 sm:mb-6">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900">
             Submission Activity
           </h2>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
             <span className="font-semibold text-slate-800">
               {totalSubmissions}
             </span>{" "}
@@ -148,20 +148,25 @@ export default function ContributionHeatmap({ dashboard }) {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-sm">
-          <div className="px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-100 text-slate-600">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+          <div className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-100 text-slate-600">
             Active days:{" "}
             <span className="font-bold text-slate-900">{activeDays}</span>
           </div>
-          <div className="px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-100 text-slate-600">
+          <div className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-100 text-slate-600">
             Max streak:{" "}
             <span className="font-bold text-slate-900">{maxStreak}</span>
           </div>
         </div>
       </div>
 
+      {/* Mobile Swipe Hint */}
+      <p className="md:hidden text-[11px] text-slate-400 mb-2">
+        Swipe horizontally to view all 365 days →
+      </p>
+
       {/* GitHub-Style 365-Day Grid */}
-      <div className="overflow-x-auto pb-2">
+      <div className="overflow-x-auto pb-2 overscroll-x-contain">
         <div className="inline-block min-w-full">
           {/* Month Labels */}
           <div className="flex pl-9 mb-2 text-[11px] font-medium text-slate-500 relative h-4">

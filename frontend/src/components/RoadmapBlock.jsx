@@ -48,22 +48,22 @@ export default function RoadmapBlock({
     LEVEL_STYLES[level.level] || "from-sky-500 to-blue-600";
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition overflow-hidden">
+    <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="w-full p-6 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-slate-50/50 transition"
+        className="w-full p-4 sm:p-6 flex items-center justify-between gap-3 sm:gap-4 text-left cursor-pointer hover:bg-slate-50/50 transition"
       >
-        <div className="flex items-center gap-4 min-w-0">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
           <div
-            className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${badgeGradient} text-white font-extrabold flex items-center justify-center shadow-sm shrink-0`}
+            className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br ${badgeGradient} text-white font-extrabold flex items-center justify-center shadow-sm shrink-0`}
           >
             {index + 1}
           </div>
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+              <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900">
                 {level.level}
               </h2>
               {level.weeks_range && (
@@ -106,7 +106,7 @@ export default function RoadmapBlock({
             transition={{ duration: 0.25 }}
             className="overflow-hidden border-t border-slate-100"
           >
-            <div className="p-6 space-y-6">
+            <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
               {level.description && (
                 <p className="text-slate-600 leading-relaxed">
                   {level.description}
@@ -188,7 +188,7 @@ export default function RoadmapBlock({
                       return (
                         <div
                           key={qIdx}
-                          className={`flex items-start justify-between gap-3 p-3.5 rounded-xl border transition ${
+                          className={`flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-3 p-3.5 rounded-xl border transition ${
                             checked
                               ? "bg-emerald-50/50 border-emerald-200"
                               : "bg-slate-50/60 border-slate-200/70 hover:border-sky-200"
@@ -233,7 +233,7 @@ export default function RoadmapBlock({
 
                           {difficulty && (
                             <span
-                              className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border shrink-0 ${
+                              className={`self-start sm:self-auto ml-8 sm:ml-0 px-2.5 py-0.5 rounded-full text-xs font-semibold border shrink-0 ${
                                 DIFF_COLORS[difficulty] ||
                                 "bg-slate-100 text-slate-600 border-slate-200"
                               }`}

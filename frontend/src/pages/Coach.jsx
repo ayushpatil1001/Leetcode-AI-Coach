@@ -188,74 +188,76 @@ export default function Coach() {
 
       <Navbar />
 
-      <div className="max-w-7xl mx-auto px-6 pt-36 sm:pt-40">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-28 sm:pt-36 lg:pt-40">
         {/* Hero */}
         <div className="text-center">
-          <div className="inline-flex items-center gap-2 bg-sky-100/80 text-sky-600 px-4 py-2 rounded-full mb-6 font-medium text-sm border border-sky-200/50">
-            <Sparkles size={18} />
-            AI Powered Problem Solving & Animated Explanations
+          <div className="inline-flex items-center gap-2 bg-sky-100/80 text-sky-600 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full mb-5 sm:mb-6 font-medium text-xs sm:text-sm border border-sky-200/50">
+            <Sparkles size={16} className="shrink-0" />
+            <span>AI Problem Solving & Animated Explanations</span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight text-slate-800">
+          <h1 className="text-3xl sm:text-5xl md:text-7xl font-extrabold tracking-tight text-slate-800 leading-tight">
             Crack Any
             <span className="text-sky-500"> Coding Problem</span>
           </h1>
 
-          <p className="mt-6 text-lg sm:text-xl text-slate-500 max-w-3xl mx-auto leading-relaxed">
+          <p className="mt-4 sm:mt-6 text-base sm:text-xl text-slate-500 max-w-3xl mx-auto leading-relaxed">
             Pick your language and get an interactive animated walkthrough,
             step-by-step guide, complexity analysis, and optimal solution code.
           </p>
         </div>
 
         {/* Search + Language Selector */}
-        <form onSubmit={handleAnalyze} className="max-w-5xl mx-auto mt-12">
+        <form onSubmit={handleAnalyze} className="max-w-5xl mx-auto mt-8 sm:mt-12">
           <div className="flex flex-col md:flex-row gap-3">
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Paste LeetCode URL or problem statement..."
-              className="flex-1 h-14 rounded-2xl border border-sky-200 bg-white/95 px-5 shadow-md outline-none focus:ring-2 focus:ring-sky-400 transition-all text-slate-800"
+              className="flex-1 h-12 sm:h-14 rounded-2xl border border-sky-200 bg-white/95 px-4 sm:px-5 shadow-md outline-none focus:ring-2 focus:ring-sky-400 transition-all text-sm sm:text-base text-slate-800"
             />
 
-            <div className="relative flex items-center md:w-48">
-              <Code2 className="w-4 h-4 text-sky-500 absolute left-4 pointer-events-none" />
-              <select
-                value={language}
-                onChange={(e) => setLanguage(e.target.value)}
-                aria-label="Select programming language"
-                className="w-full h-14 pl-10 pr-4 rounded-2xl border border-sky-200 bg-white/95 text-slate-800 font-semibold shadow-md outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer"
-              >
-                {LANGUAGES.map((lang) => (
-                  <option key={lang} value={lang}>
-                    {lang}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <div className="flex flex-col sm:flex-row gap-3 md:contents">
+              <div className="relative flex items-center sm:w-44 md:w-48 shrink-0">
+                <Code2 className="w-4 h-4 text-sky-500 absolute left-4 pointer-events-none" />
+                <select
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value)}
+                  aria-label="Select programming language"
+                  className="w-full h-12 sm:h-14 pl-10 pr-4 rounded-2xl border border-sky-200 bg-white/95 text-slate-800 text-sm sm:text-base font-semibold shadow-md outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer"
+                >
+                  {LANGUAGES.map((lang) => (
+                    <option key={lang} value={lang}>
+                      {lang}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="h-14 px-8 rounded-2xl text-white font-semibold bg-gradient-to-r from-sky-500 to-blue-600 shadow-lg hover:scale-[1.02] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap"
-            >
-              {loading ? "Analyzing..." : "Analyze & Explain"}
-            </button>
-
-            {user && (
               <button
-                type="button"
-                onClick={() => setHistoryOpen(true)}
-                className="h-14 px-5 rounded-2xl border border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-200 text-slate-700 hover:text-sky-600 font-semibold shadow-md inline-flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap"
+                type="submit"
+                disabled={loading}
+                className="flex-1 md:flex-initial h-12 sm:h-14 px-6 sm:px-8 rounded-2xl text-white text-sm sm:text-base font-semibold bg-gradient-to-r from-sky-500 to-blue-600 shadow-lg hover:scale-[1.02] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap"
               >
-                <History className="w-4 h-4" />
-                <span>History</span>
-                {history.length > 0 && (
-                  <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-700">
-                    {history.length}
-                  </span>
-                )}
+                {loading ? "Analyzing..." : "Analyze & Explain"}
               </button>
-            )}
+
+              {user && (
+                <button
+                  type="button"
+                  onClick={() => setHistoryOpen(true)}
+                  className="h-12 sm:h-14 px-5 rounded-2xl border border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-200 text-slate-700 hover:text-sky-600 text-sm sm:text-base font-semibold shadow-md inline-flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap"
+                >
+                  <History className="w-4 h-4" />
+                  <span>History</span>
+                  {history.length > 0 && (
+                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-700">
+                      {history.length}
+                    </span>
+                  )}
+                </button>
+              )}
+            </div>
           </div>
         </form>
 
@@ -294,9 +296,9 @@ export default function Coach() {
 
         {/* Animated Multi-Step Loading Screen */}
         {loading && (
-          <div className="max-w-2xl mx-auto mt-12">
-            <div className="bg-white/90 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-sky-100 text-center relative overflow-hidden">
-              <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-6">
+          <div className="max-w-2xl mx-auto mt-8 sm:mt-12">
+            <div className="bg-white/90 backdrop-blur-xl rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-2xl border border-sky-100 text-center relative overflow-hidden">
+              <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-5 sm:mb-6">
                 <motion.div
                   className="bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600 h-full rounded-full"
                   initial={{ width: "0%" }}
@@ -312,13 +314,13 @@ export default function Coach() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -15, scale: 0.96 }}
                   transition={{ duration: 0.35 }}
-                  className="flex flex-col items-center py-4"
+                  className="flex flex-col items-center py-3 sm:py-4"
                 >
                   <div
-                    className={`p-4 rounded-2xl ${currentStepInfo.bgColor} border ${currentStepInfo.borderColor} mb-4 shadow-sm`}
+                    className={`p-3.5 sm:p-4 rounded-2xl ${currentStepInfo.bgColor} border ${currentStepInfo.borderColor} mb-4 shadow-sm`}
                   >
                     <StepIcon
-                      className={`w-10 h-10 ${currentStepInfo.color} animate-bounce`}
+                      className={`w-8 h-8 sm:w-10 sm:h-10 ${currentStepInfo.color} animate-bounce`}
                     />
                   </div>
 
@@ -326,17 +328,17 @@ export default function Coach() {
                     {currentStepInfo.badge}
                   </span>
 
-                  <h3 className="text-2xl font-extrabold text-slate-800">
+                  <h3 className="text-lg sm:text-2xl font-extrabold text-slate-800">
                     {currentStepInfo.title}
                   </h3>
 
-                  <p className="text-slate-500 text-sm mt-2">
+                  <p className="text-slate-500 text-xs sm:text-sm mt-2">
                     {currentStepInfo.subtitle}
                   </p>
                 </motion.div>
               </AnimatePresence>
 
-              <div className="grid grid-cols-4 gap-2 pt-6 mt-4 border-t border-slate-100">
+              <div className="grid grid-cols-4 gap-1.5 sm:gap-2 pt-5 sm:pt-6 mt-4 border-t border-slate-100">
                 {LOADING_STEPS.map((step, idx) => {
                   const isDone = idx < loadingStep;
                   const isCurrent = idx === loadingStep;

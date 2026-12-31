@@ -137,7 +137,11 @@ export default function Login() {
             flex
             items-center
             justify-center
-            px-6
+            px-4
+            sm:px-6
+            pt-28
+            pb-12
+            lg:py-12
           "
         >
 
@@ -151,13 +155,15 @@ export default function Login() {
               border-white/50
               rounded-3xl
               shadow-2xl
-              p-8
+              p-6
+              sm:p-8
             "
           >
 
             <h2
               className="
-                text-4xl
+                text-3xl
+                sm:text-4xl
                 font-bold
                 text-center
               "

@@ -59,7 +59,7 @@ export default function StatsCards({ dashboard }) {
   ];
 
   return (
-    <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
+    <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-6">
       {cards.map((card, index) => {
         const Icon = card.icon;
         return (
@@ -69,18 +69,18 @@ export default function StatsCards({ dashboard }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.06 }}
             whileHover={{ y: -2 }}
-            className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition p-5 sm:p-6 flex items-center gap-4"
+            className="bg-white rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition p-4 sm:p-6 flex items-center gap-3 sm:gap-4"
           >
             <div
-              className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${card.color} flex items-center justify-center text-white shadow-sm shrink-0`}
+              className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br ${card.color} flex items-center justify-center text-white shadow-sm shrink-0`}
             >
-              <Icon size={22} />
+              <Icon className="w-5 h-5 sm:w-[22px] sm:h-[22px]" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs sm:text-sm font-medium text-slate-500 truncate">
+              <p className="text-[11px] sm:text-sm font-medium text-slate-500 truncate">
                 {card.title}
               </p>
-              <div className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              <div className="text-xl sm:text-3xl font-extrabold text-slate-900">
                 <AnimatedNumber end={card.value} />
               </div>
             </div>

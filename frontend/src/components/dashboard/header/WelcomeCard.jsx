@@ -16,16 +16,16 @@ export default function WelcomeCard({ dashboard }) {
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-3xl bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600 p-7 sm:p-8 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-6"
+      className="rounded-3xl bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600 p-5 sm:p-8 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6"
     >
-      <div>
-        <p className="text-sm font-medium text-sky-100 mb-1">
+      <div className="min-w-0">
+        <p className="text-xs sm:text-sm font-medium text-sky-100 mb-1">
           {username ? `@${username}` : "LeetCode Analytics"}
         </p>
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight break-words">
           {greeting}, {name}
         </h1>
-        <p className="mt-2 text-sky-50/90 max-w-xl">
+        <p className="mt-2 text-sm sm:text-base text-sky-50/90 max-w-xl">
           Track your progress, inspect topic strengths, and sharpen your problem-solving every day.
         </p>
       </div>

@@ -134,73 +134,75 @@ export default function Roadmap() {
       <Toaster position="top-right" />
       <Navbar />
 
-      <div className="max-w-5xl mx-auto px-6 pt-36 sm:pt-40">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-28 sm:pt-36 lg:pt-40">
         {/* Hero */}
         <div className="text-center">
-          <div className="inline-flex items-center gap-2 bg-sky-100/80 text-sky-600 px-4 py-2 rounded-full mb-6 font-medium text-sm border border-sky-200/50">
-            <Sparkles size={16} />
+          <div className="inline-flex items-center gap-2 bg-sky-100/80 text-sky-600 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full mb-5 sm:mb-6 font-medium text-xs sm:text-sm border border-sky-200/50">
+            <Sparkles size={15} className="shrink-0" />
             AI Generated Learning Plans
           </div>
 
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-slate-900">
             AI <span className="text-sky-500">Roadmaps</span>
           </h1>
 
-          <p className="text-lg text-slate-500 mt-4 max-w-2xl mx-auto">
+          <p className="text-base sm:text-lg text-slate-500 mt-3 sm:mt-4 max-w-2xl mx-auto">
             Choose a DSA topic and your timeline in weeks to get an optimal
             step-by-step plan with patterns, milestones, and practice problems.
           </p>
         </div>
 
         {/* Search + Duration Selector */}
-        <form onSubmit={handleGenerate} className="mt-10">
+        <form onSubmit={handleGenerate} className="mt-8 sm:mt-10">
           <div className="flex flex-col md:flex-row gap-3">
             <input
               value={concept}
               onChange={(e) => setConcept(e.target.value)}
               placeholder="e.g. Dynamic Programming, Graphs, System Design..."
-              className="flex-1 h-14 px-5 rounded-2xl border border-sky-200 bg-white shadow-md outline-none focus:ring-2 focus:ring-sky-400 text-slate-800"
+              className="flex-1 h-12 sm:h-14 px-4 sm:px-5 rounded-2xl border border-sky-200 bg-white shadow-md outline-none focus:ring-2 focus:ring-sky-400 text-sm sm:text-base text-slate-800"
             />
 
-            <div className="relative flex items-center md:w-44">
-              <Calendar className="w-4 h-4 text-sky-500 absolute left-4 pointer-events-none" />
-              <select
-                value={weeks}
-                onChange={(e) => setWeeks(Number(e.target.value))}
-                aria-label="Select roadmap duration in weeks"
-                className="w-full h-14 pl-10 pr-4 rounded-2xl border border-sky-200 bg-white text-slate-800 font-semibold shadow-md outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer"
-              >
-                {DURATION_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <div className="flex flex-col sm:flex-row gap-3 md:contents">
+              <div className="relative flex items-center sm:w-40 md:w-44 shrink-0">
+                <Calendar className="w-4 h-4 text-sky-500 absolute left-4 pointer-events-none" />
+                <select
+                  value={weeks}
+                  onChange={(e) => setWeeks(Number(e.target.value))}
+                  aria-label="Select roadmap duration in weeks"
+                  className="w-full h-12 sm:h-14 pl-10 pr-4 rounded-2xl border border-sky-200 bg-white text-slate-800 text-sm sm:text-base font-semibold shadow-md outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer"
+                >
+                  {DURATION_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="h-14 px-8 rounded-2xl text-white font-semibold bg-gradient-to-r from-sky-500 to-blue-600 shadow-lg hover:scale-[1.02] transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap"
-            >
-              {loading ? "Generating..." : "Generate"}
-            </button>
-
-            {user && (
               <button
-                type="button"
-                onClick={() => setHistoryOpen(true)}
-                className="h-14 px-5 rounded-2xl border border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-200 text-slate-700 hover:text-sky-600 font-semibold shadow-md inline-flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap"
+                type="submit"
+                disabled={loading}
+                className="flex-1 md:flex-initial h-12 sm:h-14 px-6 sm:px-8 rounded-2xl text-white text-sm sm:text-base font-semibold bg-gradient-to-r from-sky-500 to-blue-600 shadow-lg hover:scale-[1.02] transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap"
               >
-                <History className="w-4 h-4" />
-                <span>History</span>
-                {history.length > 0 && (
-                  <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-700">
-                    {history.length}
-                  </span>
-                )}
+                {loading ? "Generating..." : "Generate"}
               </button>
-            )}
+
+              {user && (
+                <button
+                  type="button"
+                  onClick={() => setHistoryOpen(true)}
+                  className="h-12 sm:h-14 px-5 rounded-2xl border border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-200 text-slate-700 hover:text-sky-600 text-sm sm:text-base font-semibold shadow-md inline-flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap"
+                >
+                  <History className="w-4 h-4" />
+                  <span>History</span>
+                  {history.length > 0 && (
+                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-700">
+                      {history.length}
+                    </span>
+                  )}
+                </button>
+              )}
+            </div>
           </div>
         </form>
 
@@ -287,20 +289,20 @@ export default function Roadmap() {
             className="mt-10 space-y-6"
           >
             {/* Summary Banner */}
-            <div className="rounded-3xl bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600 p-7 sm:p-8 text-white shadow-lg">
+            <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600 p-5 sm:p-8 text-white shadow-lg">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                <div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold">
+                <div className="min-w-0">
+                  <h2 className="text-xl sm:text-3xl font-extrabold break-words">
                     {roadmap.title}
                   </h2>
                   {roadmap.summary && (
-                    <p className="mt-2 text-sky-50/90 max-w-2xl leading-relaxed">
+                    <p className="mt-2 text-sm sm:text-base text-sky-50/90 max-w-2xl leading-relaxed">
                       {roadmap.summary}
                     </p>
                   )}
                 </div>
 
-                <div className="flex sm:flex-col gap-2 shrink-0">
+                <div className="flex flex-wrap sm:flex-col gap-2 shrink-0">
                   <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/15 border border-white/25 text-sm font-semibold">
                     <Calendar className="w-4 h-4" />
                     {roadmap.duration_weeks} week

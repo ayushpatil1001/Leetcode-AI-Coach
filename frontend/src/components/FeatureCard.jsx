@@ -8,20 +8,20 @@ export default function FeatureCard({
   return (
     <motion.div
       whileHover={{
-        scale: 1.05,
-        y: -10
+        scale: 1.03,
+        y: -6
       }}
-      className="bg-white rounded-3xl p-8 shadow-lg"
+      className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-lg"
     >
-      <div className="text-sky-500 text-4xl mb-4">
+      <div className="text-sky-500 text-3xl sm:text-4xl mb-3 sm:mb-4">
         {icon}
       </div>
 
-      <h3 className="text-2xl font-bold mb-3">
+      <h3 className="text-xl sm:text-2xl font-bold mb-2 sm:mb-3 text-slate-800">
         {title}
       </h3>
 
-      <p className="text-gray-600">
+      <p className="text-sm sm:text-base text-gray-600">
         {description}
       </p>
     </motion.div>

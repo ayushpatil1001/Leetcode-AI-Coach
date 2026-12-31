@@ -15,10 +15,10 @@ export default function TopicStats({ dashboard }) {
   const maxSolved = Math.max(1, ...top.map((t) => t.problemsSolved || 0));
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition p-6 sm:p-7 h-full flex flex-col">
+    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition p-5 sm:p-7 h-full flex flex-col">
       <div className="mb-5">
-        <h2 className="text-xl font-bold text-slate-900">Top Topics</h2>
-        <p className="text-sm text-slate-500 mt-0.5">
+        <h2 className="text-lg sm:text-xl font-bold text-slate-900">Top Topics</h2>
+        <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
           Most practiced DSA categories
         </p>
       </div>

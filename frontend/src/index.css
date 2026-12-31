@@ -2,6 +2,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 section {
   position: relative;
@@ -9,7 +10,8 @@ section {
 
 body {
   margin: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
 
   background:
     linear-gradient(
@@ -41,8 +43,10 @@ nav {
   transition: all 0.3s ease;
 }
 
-nav:hover {
-  transform: translateX(-50%) translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  nav:hover {
+    transform: translateX(-50%) translateY(-2px);
+  }
 }
 
 .color-empty{

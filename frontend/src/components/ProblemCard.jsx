@@ -20,19 +20,19 @@ export default function ProblemCard({ analysis }) {
   const topics = Array.isArray(analysis.topics) ? analysis.topics : [];
 
   return (
-    <div className="bg-white/80 backdrop-blur-xl rounded-3xl p-8 shadow-xl border border-sky-100/60">
+    <div className="bg-white/80 backdrop-blur-xl rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-xl border border-sky-100/60">
       
       {/* Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-6">
-        <div className="flex items-center gap-3">
-          <div className="p-3 bg-sky-50 text-sky-500 rounded-2xl">
-            <BookOpen className="w-6 h-6" />
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-slate-100 pb-5 sm:pb-6">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="p-2.5 sm:p-3 bg-sky-50 text-sky-500 rounded-2xl shrink-0">
+            <BookOpen className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <div>
+          <div className="min-w-0">
             <span className="text-xs font-semibold text-sky-600 uppercase tracking-wider">
               Problem Overview
             </span>
-            <h2 className="text-3xl font-extrabold text-slate-800">
+            <h2 className="text-xl sm:text-3xl font-extrabold text-slate-800 break-words">
               {analysis.title || "LeetCode Problem"}
             </h2>
           </div>

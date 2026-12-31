@@ -48,7 +48,7 @@ export default function Features() {
       <Navbar />
 
       {/* HERO */}
-      <section className="pt-40 pb-24 px-6">
+      <section className="pt-28 sm:pt-36 lg:pt-40 pb-14 sm:pb-24 px-4 sm:px-6">
 
         <div className="max-w-7xl mx-auto text-center">
 
@@ -57,7 +57,8 @@ export default function Features() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
             className="
-              text-4xl
+              text-3xl
+              sm:text-5xl
               md:text-6xl
               font-extrabold
               leading-tight
@@ -76,10 +77,12 @@ export default function Features() {
             transition={{ delay: 0.3 }}
             className="
               text-gray-600
-              mt-6
+              mt-4
+              sm:mt-6
               max-w-3xl
               mx-auto
-              text-lg
+              text-base
+              sm:text-lg
             "
           >
             Learn how to solve coding problems,
@@ -93,11 +96,11 @@ export default function Features() {
 
       {/* FEATURES GRID */}
 
-      <section className="px-6">
+      <section className="px-4 sm:px-6">
 
         <div className="max-w-7xl mx-auto">
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8">
 
             {features.map((feature, index) => (
               <motion.div
@@ -109,22 +112,24 @@ export default function Features() {
                 className="
                   bg-white/80
                   backdrop-blur-xl
-                  rounded-3xl
+                  rounded-2xl
+                  sm:rounded-3xl
                   shadow-xl
-                  p-8
+                  p-6
+                  sm:p-8
                   border
                   border-white/50
                 "
               >
-                <div className="text-5xl mb-5">
+                <div className="text-4xl sm:text-5xl mb-4 sm:mb-5">
                   {feature.icon}
                 </div>
 
-                <h3 className="text-2xl font-bold">
+                <h3 className="text-xl sm:text-2xl font-bold">
                   {feature.title}
                 </h3>
 
-                <p className="mt-4 text-gray-500">
+                <p className="mt-3 sm:mt-4 text-sm sm:text-base text-gray-500">
                   {feature.description}
                 </p>
 
@@ -139,13 +144,14 @@ export default function Features() {
 
       {/* LEETCODE EXAMPLES */}
 
-      <section className="py-32 px-6">
+      <section className="py-16 sm:py-28 lg:py-32 px-4 sm:px-6">
 
         <div className="max-w-7xl mx-auto">
 
           <h2
             className="
-              text-4xl
+              text-3xl
+              sm:text-4xl
               md:text-5xl
               font-bold
               text-center
@@ -154,11 +160,11 @@ export default function Features() {
             Example AI Coaching
           </h2>
 
-          <p className="text-center text-gray-500 mt-4">
+          <p className="text-center text-gray-500 mt-3 sm:mt-4 text-sm sm:text-base">
             See how the coach guides you.
           </p>
 
-          <div className="grid lg:grid-cols-2 gap-10 mt-16">
+          <div className="grid lg:grid-cols-2 gap-6 sm:gap-10 mt-10 sm:mt-16">
 
             {/* TWO SUM */}
 
@@ -167,51 +173,53 @@ export default function Features() {
               className="
                 bg-white/80
                 backdrop-blur-xl
-                rounded-3xl
+                rounded-2xl
+                sm:rounded-3xl
                 shadow-xl
-                p-8
+                p-6
+                sm:p-8
               "
             >
 
-              <h3 className="text-3xl font-bold">
+              <h3 className="text-2xl sm:text-3xl font-bold">
                 Two Sum
               </h3>
 
-              <p className="mt-3 text-gray-500">
+              <p className="mt-2 sm:mt-3 text-sm sm:text-base text-gray-500">
                 Given an array and target value,
                 find two numbers that add up to target.
               </p>
 
-              <div className="mt-6 space-y-4">
+              <div className="mt-5 sm:mt-6 space-y-3 sm:space-y-4">
 
-                <div className="bg-sky-50 p-5 rounded-2xl">
+                <div className="bg-sky-50 p-4 sm:p-5 rounded-2xl">
                   <h4 className="font-semibold">
                     Hint #1
                   </h4>
 
-                  <p className="text-gray-500 mt-2">
+                  <p className="text-gray-500 text-sm sm:text-base mt-1.5 sm:mt-2">
                     Can you remember previously
                     visited values?
                   </p>
                 </div>
 
-                <div className="bg-sky-50 p-5 rounded-2xl">
+                <div className="bg-sky-50 p-4 sm:p-5 rounded-2xl">
                   <h4 className="font-semibold">
                     Hint #2
                   </h4>
 
-                  <p className="text-gray-500 mt-2">
+                  <p className="text-gray-500 text-sm sm:text-base mt-1.5 sm:mt-2">
                     What if you store numbers
                     inside a HashMap?
                   </p>
                 </div>
 
-                <div className="bg-sky-50 p-5 rounded-2xl">
+                <div className="bg-sky-50 p-4 sm:p-5 rounded-2xl">
                   <h4 className="font-semibold">
                     Complexity
                   </h4>
 
-                  <p className="text-gray-500 mt-2">
+                  <p className="text-gray-500 text-sm sm:text-base mt-1.5 sm:mt-2">
                     Time: O(n)
                   </p>
                 </div>
@@ -227,50 +235,52 @@ export default function Features() {
               className="
                 bg-white/80
                 backdrop-blur-xl
-                rounded-3xl
+                rounded-2xl
+                sm:rounded-3xl
                 shadow-xl
-                p-8
+                p-6
+                sm:p-8
               "
             >
 
-              <h3 className="text-3xl font-bold">
+              <h3 className="text-2xl sm:text-3xl font-bold">
                 Valid Parentheses
               </h3>
 
-              <p className="mt-3 text-gray-500">
+              <p className="mt-2 sm:mt-3 text-sm sm:text-base text-gray-500">
                 Determine whether the input string
                 has valid matching brackets.
               </p>
 
-              <div className="mt-6 space-y-4">
+              <div className="mt-5 sm:mt-6 space-y-3 sm:space-y-4">
 
-                <div className="bg-sky-50 p-5 rounded-2xl">
+                <div className="bg-sky-50 p-4 sm:p-5 rounded-2xl">
                   <h4 className="font-semibold">
                     Hint #1
                   </h4>
 
-                  <p className="text-gray-500 mt-2">
+                  <p className="text-gray-500 text-sm sm:text-base mt-1.5 sm:mt-2">
                     Think about the most recent
                     opening bracket.
                   </p>
                 </div>
 
-                <div className="bg-sky-50 p-5 rounded-2xl">
+                <div className="bg-sky-50 p-4 sm:p-5 rounded-2xl">
                   <h4 className="font-semibold">
                     Data Structure
                   </h4>
 
-                  <p className="text-gray-500 mt-2">
+                  <p className="text-gray-500 text-sm sm:text-base mt-1.5 sm:mt-2">
                     Stack
                   </p>
                 </div>
 
-                <div className="bg-sky-50 p-5 rounded-2xl">
+                <div className="bg-sky-50 p-4 sm:p-5 rounded-2xl">
                   <h4 className="font-semibold">
                     Complexity
                   </h4>
 
-                  <p className="text-gray-500 mt-2">
+                  <p className="text-gray-500 text-sm sm:text-base mt-1.5 sm:mt-2">
                     Time: O(n)
                   </p>
                 </div>
@@ -287,7 +297,7 @@ export default function Features() {
 
       {/* CTA */}
 
-      <section className="pb-32 px-6">
+      <section className="pb-20 sm:pb-32 px-4 sm:px-6">
 
         <div
           className="
@@ -296,8 +306,10 @@ export default function Features() {
             bg-gradient-to-r
             from-sky-500
             to-blue-600
-            rounded-[40px]
-            p-12
+            rounded-3xl
+            sm:rounded-[40px]
+            p-7
+            sm:p-12
             text-center
             text-white
             shadow-2xl
@@ -306,7 +318,8 @@ export default function Features() {
 
           <h2
             className="
-              text-4xl
+              text-3xl
+              sm:text-4xl
               md:text-5xl
               font-bold
             "
@@ -314,7 +327,7 @@ export default function Features() {
             Ready to Level Up?
           </h2>
 
-          <p className="mt-5 text-lg text-white/90">
+          <p className="mt-4 sm:mt-5 text-base sm:text-lg text-white/90">
             Stop memorizing solutions.
             Start mastering problem solving.
           </p>
@@ -322,12 +335,16 @@ export default function Features() {
           <Link
             to="/coach"
             className="
+              w-full
+              sm:w-auto
               inline-block
-              mt-8
+              mt-7
+              sm:mt-8
               bg-white
               text-sky-600
               px-8
-              py-4
+              py-3.5
+              sm:py-4
               rounded-2xl
               font-semibold
               hover:scale-105

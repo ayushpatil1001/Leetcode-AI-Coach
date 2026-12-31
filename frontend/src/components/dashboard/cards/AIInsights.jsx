@@ -33,31 +33,31 @@ export default function AIInsights({ dashboard }) {
   }
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition p-6 sm:p-7 h-full flex flex-col">
+    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition p-5 sm:p-7 h-full flex flex-col">
       <div className="mb-5">
-        <h2 className="text-xl font-bold text-slate-900">
+        <h2 className="text-lg sm:text-xl font-bold text-slate-900">
           Performance Insights
         </h2>
-        <p className="text-sm text-slate-500 mt-0.5">
+        <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
           Summary based on your solved stats
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div className="rounded-2xl bg-emerald-50/80 border border-emerald-100 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700/80">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+        <div className="rounded-2xl bg-emerald-50/80 border border-emerald-100 p-3.5 sm:p-4">
+          <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-700/80">
             Acceptance Rate
           </p>
-          <p className="text-3xl font-extrabold text-emerald-600 mt-1.5">
+          <p className="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1.5">
             {accuracy}%
           </p>
         </div>
 
-        <div className="rounded-2xl bg-sky-50/80 border border-sky-100 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-sky-700/80">
+        <div className="rounded-2xl bg-sky-50/80 border border-sky-100 p-3.5 sm:p-4">
+          <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-sky-700/80">
             Current Level
           </p>
-          <p className="text-2xl sm:text-3xl font-extrabold text-sky-600 mt-1.5">
+          <p className="text-xl sm:text-3xl font-extrabold text-sky-600 mt-1.5 truncate">
             {level}
           </p>
         </div>

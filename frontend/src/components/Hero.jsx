@@ -85,19 +85,25 @@ export default function Hero() {
             z-10
             max-w-7xl
             mx-auto
-            px-6
-            pt-32
+            w-full
+            px-4
+            sm:px-6
+            pt-28
+            sm:pt-32
             lg:pt-24
+            pb-12
+            lg:pb-0
             min-h-screen
             grid
             lg:grid-cols-[1fr_1.1fr]
-            gap-12
+            gap-8
+            lg:gap-12
             items-center
           "
         >
 
         {/* Left Side */}
-        <div>
+        <div className="text-center lg:text-left">
 
           <motion.div
             initial={{ opacity: 0 }}
@@ -108,11 +114,16 @@ export default function Hero() {
               gap-2
               bg-sky-100
               text-sky-600
-              px-5
-              py-2
+              px-4
+              sm:px-5
+              py-1.5
+              sm:py-2
               rounded-full
+              text-xs
+              sm:text-sm
               font-medium
-              mb-8
+              mb-6
+              sm:mb-8
             "
           >
             🚀 AI Powered Coding Mentor
@@ -123,7 +134,7 @@ export default function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
             className="
-            text-4xl
+            text-3xl
             sm:text-5xl
             lg:text-7xl
             font-extrabold
@@ -144,12 +155,16 @@ export default function Hero() {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
             className="
-              mt-8
-              text-lg
+              mt-5
+              sm:mt-8
+              text-base
+              sm:text-lg
               lg:text-xl
               text-gray-600
               leading-relaxed
               max-w-xl
+              mx-auto
+              lg:mx-0
             "
           >
             Get hints instead of answers,
@@ -162,29 +177,35 @@ export default function Hero() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.7 }}
-            className="flex gap-4 mt-10"
-          >
-           <div
             className="
               flex
               flex-col
               sm:flex-row
-              gap-4
-              mt-10
+              justify-center
+              lg:justify-start
+              gap-3
+              sm:gap-4
+              mt-8
+              sm:mt-10
             "
-          > 
+          >
 
             <Link
                 to="/coach"
                 className="
+                w-full
+                sm:w-auto
                 inline-block
                 text-center
                 bg-gradient-to-r
                 from-sky-500
                 to-blue-500
                 text-white
-                px-8
-                py-4
+                font-semibold
+                px-7
+                sm:px-8
+                py-3.5
+                sm:py-4
                 rounded-2xl
                 shadow-xl
                 hover:scale-105
@@ -197,13 +218,18 @@ export default function Hero() {
             <Link
                 to="/features"
                 className="
+                w-full
+                sm:w-auto
                 inline-block
                 text-center
                 bg-white
                 border
                 border-sky-200
-                px-8
-                py-4
+                font-semibold
+                px-7
+                sm:px-8
+                py-3.5
+                sm:py-4
                 rounded-2xl
                 shadow-md
                 hover:bg-sky-50
@@ -213,7 +239,6 @@ export default function Hero() {
                 Learn More
             </Link>
 
-            </div>
           </motion.div>
 
         </div>

@@ -21,21 +21,21 @@ export default function Home() {
       <Hero />
 
       {/* Quick Features Preview */}
-      <section className="py-24 px-6">
+      <section className="py-16 sm:py-24 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto">
 
-          <div className="text-center mb-16">
-            <h2 className="text-5xl font-bold text-slate-800">
+          <div className="text-center mb-10 sm:mb-16">
+            <h2 className="text-3xl sm:text-5xl font-bold text-slate-800">
               Learn Smarter
             </h2>
 
-            <p className="mt-5 text-lg text-slate-500 max-w-2xl mx-auto">
+            <p className="mt-4 sm:mt-5 text-base sm:text-lg text-slate-500 max-w-2xl mx-auto">
               Everything you need to improve your problem-solving skills
               without relying on copied solutions.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-5 sm:gap-8">
 
             <FeatureCard
               icon={<FaLightbulb />}
@@ -64,7 +64,7 @@ export default function Home() {
       <HowItWorks />
 
       {/* CTA Section */}
-      <section className="py-32 px-6">
+      <section className="py-16 sm:py-28 lg:py-32 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
 
           <div
@@ -73,18 +73,20 @@ export default function Home() {
               backdrop-blur-xl
               border
               border-white/50
-              rounded-[40px]
+              rounded-3xl
+              sm:rounded-[40px]
               shadow-xl
-              p-12
+              p-7
+              sm:p-12
               text-center
             "
           >
 
-            <h2 className="text-5xl font-bold text-slate-800">
+            <h2 className="text-3xl sm:text-5xl font-bold text-slate-800">
               Ready To Master LeetCode?
             </h2>
 
-            <p className="mt-6 text-lg text-slate-500">
+            <p className="mt-4 sm:mt-6 text-base sm:text-lg text-slate-500">
               Start solving problems with AI guidance,
               structured thinking, and detailed feedback.
             </p>
@@ -92,10 +94,14 @@ export default function Home() {
             <Link
               to="/coach"
               className="
+                w-full
+                sm:w-auto
                 inline-block
-                mt-10
+                mt-8
+                sm:mt-10
                 px-8
-                py-4
+                py-3.5
+                sm:py-4
                 rounded-2xl
                 bg-gradient-to-r
                 from-sky-500

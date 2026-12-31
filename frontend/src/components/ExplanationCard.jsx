@@ -36,17 +36,17 @@ export default function ExplanationCard({ explanation, selectedLanguage }) {
     explanation.complexity?.space || "O(1) - Constant auxiliary space";
 
   return (
-    <div className="bg-white/90 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shadow-xl border border-sky-100/60 space-y-10">
+    <div className="bg-white/90 backdrop-blur-xl rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-xl border border-sky-100/60 space-y-7 sm:space-y-10">
       {/* Header */}
-      <div className="flex items-center gap-3 border-b border-slate-100 pb-6">
-        <div className="p-3 bg-sky-50 text-sky-500 rounded-2xl">
-          <BookOpen className="w-7 h-7" />
+      <div className="flex items-center gap-3 border-b border-slate-100 pb-5 sm:pb-6">
+        <div className="p-2.5 sm:p-3 bg-sky-50 text-sky-500 rounded-2xl shrink-0">
+          <BookOpen className="w-6 h-6 sm:w-7 sm:h-7" />
         </div>
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-800">
+        <div className="min-w-0">
+          <h2 className="text-xl sm:text-3xl font-extrabold text-slate-800">
             Direct Explanation & Solution Guide
           </h2>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
             Intuitive breakdown, animated walkthrough, complexity analysis, and{" "}
             <span className="font-semibold text-sky-600">{language}</span>{" "}
             solution
@@ -152,9 +152,9 @@ export default function ExplanationCard({ explanation, selectedLanguage }) {
       {/* Solution Code */}
       {explanation.solution_code && (
         <div className="pt-2">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-              <Code2 className="w-5 h-5 text-sky-500" />
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h3 className="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+              <Code2 className="w-5 h-5 text-sky-500 shrink-0" />
               Optimal Solution Code ({language})
             </h3>
             <button
@@ -183,7 +183,7 @@ export default function ExplanationCard({ explanation, selectedLanguage }) {
               </span>
               <span>Optimal Approach</span>
             </div>
-            <pre className="p-6 text-emerald-400 overflow-x-auto whitespace-pre-wrap break-words font-mono text-sm leading-relaxed">
+            <pre className="p-4 sm:p-6 text-emerald-400 overflow-x-auto whitespace-pre font-mono text-xs sm:text-sm leading-relaxed">
               {explanation.solution_code}
             </pre>
           </div>

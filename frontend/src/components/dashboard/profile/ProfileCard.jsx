@@ -29,17 +29,17 @@ export default function ProfileCard({ dashboard }) {
           <p className="text-xs text-slate-400 mt-1">{profile.countryName}</p>
         )}
 
-        <div className="mt-5 w-full grid grid-cols-2 gap-3">
-          <div className="bg-sky-50 border border-sky-100 rounded-2xl p-3">
-            <p className="text-xs font-medium text-slate-500">Reputation</p>
-            <h3 className="text-lg font-bold text-slate-900 mt-0.5">
+        <div className="mt-5 w-full grid grid-cols-2 gap-2.5 sm:gap-3">
+          <div className="bg-sky-50 border border-sky-100 rounded-2xl p-2.5 sm:p-3 min-w-0">
+            <p className="text-[11px] sm:text-xs font-medium text-slate-500">Reputation</p>
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 mt-0.5 truncate">
               {profile.reputation ?? 0}
             </h3>
           </div>
 
-          <div className="bg-indigo-50 border border-indigo-100 rounded-2xl p-3">
-            <p className="text-xs font-medium text-slate-500">Global Rank</p>
-            <h3 className="text-lg font-bold text-slate-900 mt-0.5">
+          <div className="bg-indigo-50 border border-indigo-100 rounded-2xl p-2.5 sm:p-3 min-w-0">
+            <p className="text-[11px] sm:text-xs font-medium text-slate-500">Global Rank</p>
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 mt-0.5 truncate">
               {profile.ranking ? `#${profile.ranking.toLocaleString()}` : "—"}
             </h3>
           </div>

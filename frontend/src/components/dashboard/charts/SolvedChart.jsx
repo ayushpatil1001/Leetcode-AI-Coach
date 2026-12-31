@@ -16,20 +16,20 @@ export default function SolvedChart({ dashboard }) {
   ];
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition p-6 sm:p-7">
-      <div className="flex items-center justify-between mb-6">
+    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition p-5 sm:p-7">
+      <div className="flex items-center justify-between mb-5 sm:mb-6">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Problems Solved</h2>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900">Problems Solved</h2>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
             Breakdown by difficulty
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
         {rings.map((ring) => (
           <div key={ring.label} className="flex flex-col items-center">
-            <div className="w-28 h-28 sm:w-32 sm:h-32">
+            <div className="w-24 h-24 sm:w-32 sm:h-32">
               <CircularProgressbar
                 value={ring.count}
                 maxValue={ring.max}
