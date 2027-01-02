@@ -58,12 +58,15 @@ export default function Register() {
       navigate("/profile");
 
     } catch (err) {
-
-      setError(
-        err.response?.data?.detail ||
-        "Registration failed"
-      );
-
+      const detail = err.response?.data?.detail;
+      const message = Array.isArray(detail)
+        ? detail[0]?.msg || "Please check your registration details."
+        : typeof detail === "string"
+        ? detail
+        : !err.response
+        ? "Cannot reach server. Please try again in a moment."
+        : "Registration failed";
+      setError(message);
     } finally {
 
       setLoading(false);

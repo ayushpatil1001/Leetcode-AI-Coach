@@ -2,7 +2,7 @@ import os
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
 from dotenv import load_dotenv
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import declarative_base, sessionmaker
 from sqlalchemy.pool import NullPool
 
@@ -15,6 +15,13 @@ def _normalize_database_url(raw_url: str) -> tuple[str, bool, bool]:
     Returns (url, is_postgres, is_pooled).
     """
     url = (raw_url or "").strip()
+    if len(url) >= 2 and (
+        (url[0] == '"' and url[-1] == '"')
+        or (url[0] == "'" and url[-1] == "'")
+        or (url[0] == "<" and url[-1] == ">")
+    ):
+        url = url[1:-1].strip()
+
     if not url:
         return "sqlite:///./leetcode_coach.db", False, False
 
@@ -43,15 +50,25 @@ def _normalize_database_url(raw_url: str) -> tuple[str, bool, bool]:
 DATABASE_URL, IS_POSTGRES, IS_POOLED = _normalize_database_url(
     os.getenv("DATABASE_URL", "")
 )
+IS_VERCEL = bool(os.getenv("VERCEL"))
+DB_MISCONFIGURED_ON_VERCEL = IS_VERCEL and not IS_POSTGRES
+
+if DB_MISCONFIGURED_ON_VERCEL:
+    print(
+        "[DB ERROR] DATABASE_URL is missing or points to SQLite on Vercel. "
+        "Set your Supabase Transaction Pooler URL (port 6543) in Vercel Environment Variables."
+    )
 
 if IS_POSTGRES:
-    connect_args = {"prepare_threshold": None} if IS_POOLED else {}
+    connect_args = {"connect_timeout": 10}
+    if IS_POOLED:
+        connect_args["prepare_threshold"] = None
     engine_kwargs = {
         "connect_args": connect_args,
         "pool_pre_ping": True,
         "pool_recycle": 300,
     }
-    if os.getenv("VERCEL") or IS_POOLED:
+    if IS_VERCEL or IS_POOLED:
         # Serverless functions and PgBouncer transaction poolers should not retain idle pools
         engine_kwargs["poolclass"] = NullPool
     else:
@@ -71,6 +88,26 @@ SessionLocal = sessionmaker(
 )
 
 Base = declarative_base()
+
+
+def check_db_status() -> dict:
+    """Return non-sensitive database health info (no URLs, hosts, or credentials)."""
+    status = {
+        "db_type": "postgres" if IS_POSTGRES else "sqlite",
+        "is_pooled": IS_POOLED,
+        "db_connected": False,
+    }
+    if DB_MISCONFIGURED_ON_VERCEL:
+        status["error"] = "DATABASE_URL is missing or set to SQLite on Vercel"
+        return status
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        status["db_connected"] = True
+    except Exception as exc:
+        status["error"] = type(exc).__name__
+        print(f"[DB HEALTH ERROR] {type(exc).__name__}: {exc}")
+    return status
 
 
 def get_db():

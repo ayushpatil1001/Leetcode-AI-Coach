@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 # Database
-from database import Base, engine
+from database import Base, DB_MISCONFIGURED_ON_VERCEL, check_db_status, engine
 
 # Models (important for table creation)
 from models.user import User
@@ -30,8 +30,12 @@ from routes.admin import router as admin_router
 UPLOAD_DIR = "/tmp/uploads" if os.getenv("VERCEL") else "uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
-# Create tables
-Base.metadata.create_all(bind=engine)
+# Create tables safely (never crash cold start on transient DB errors)
+if not DB_MISCONFIGURED_ON_VERCEL:
+    try:
+        Base.metadata.create_all(bind=engine)
+    except Exception as exc:
+        print(f"[DB INIT WARNING] create_all skipped due to {type(exc).__name__}: {exc}")
 
 app = FastAPI(
     title="LeetCode AI Coach",
@@ -98,13 +102,9 @@ app.include_router(
 )
 
 app.include_router(
-
     graph_router,
-
     prefix="/api/graphql",
-
     tags=["GraphQL"]
-
 )
 
 app.include_router(
@@ -134,8 +134,12 @@ def home():
         "status": "online"
     }
 
+
 @app.get("/health")
+@app.get("/api/health")
 def health_check():
+    db_status = check_db_status()
     return {
-        "status": "healthy"
+        "status": "healthy" if db_status["db_connected"] else "degraded",
+        **db_status,
     }

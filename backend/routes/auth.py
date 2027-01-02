@@ -1,25 +1,25 @@
-from fastapi import APIRouter
-from fastapi import Depends
-from fastapi import HTTPException
-
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from database import get_db
-
+from database import DB_MISCONFIGURED_ON_VERCEL, get_db
 from models.user import User
-
-from schemas.auth import (
-    RegisterRequest,
-    LoginRequest
-)
-
-from utils.auth import (
-    hash_password,
-    verify_password,
-    create_access_token
-)
+from schemas.auth import LoginRequest, RegisterRequest
+from utils.auth import create_access_token, hash_password, verify_password
 
 router = APIRouter()
+
+
+def _check_db_ready():
+    if DB_MISCONFIGURED_ON_VERCEL:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=(
+                "Database is not configured on Vercel. "
+                "Set DATABASE_URL to your Supabase Transaction Pooler URL (port 6543) and redeploy."
+            ),
+        )
 
 
 @router.post("/register")
@@ -27,33 +27,70 @@ def register(
     user: RegisterRequest,
     db: Session = Depends(get_db)
 ):
+    _check_db_ready()
 
-    existing_user = db.query(User).filter(
-        User.email == user.email
-    ).first()
+    full_name = user.full_name.strip()
+    email = user.email.strip().lower()
 
-    if existing_user:
-
+    if not full_name:
         raise HTTPException(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Full name is required"
+        )
+
+    if len(user.password) < 6:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Password must be at least 6 characters"
+        )
+
+    try:
+        existing_user = (
+            db.query(User)
+            .filter(func.lower(User.email) == email)
+            .first()
+        )
+        if existing_user:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Email already exists"
+            )
+
+        new_user = User(
+            full_name=full_name,
+            email=email,
+            password_hash=hash_password(user.password)
+        )
+
+        db.add(new_user)
+        db.commit()
+        db.refresh(new_user)
+
+        token = create_access_token({"user_id": new_user.id})
+        return {
+            "message": "registered",
+            "token": token,
+            "user": {
+                "id": new_user.id,
+                "name": new_user.full_name,
+                "email": new_user.email,
+            },
+        }
+    except HTTPException:
+        raise
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="Email already exists"
         )
-
-    new_user = User(
-        full_name=user.full_name,
-        email=user.email,
-        password_hash=hash_password(
-            user.password
+    except SQLAlchemyError as exc:
+        db.rollback()
+        print(f"[AUTH REGISTER DB ERROR] {type(exc).__name__}: {exc}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Database error while creating account ({type(exc).__name__}). Check DATABASE_URL in server settings."
         )
-    )
-
-    db.add(new_user)
-
-    db.commit()
-
-    return {
-        "message": "registered"
-    }
 
 
 @router.post("/login")
@@ -61,25 +98,26 @@ def login(
     data: LoginRequest,
     db: Session = Depends(get_db)
 ):
+    _check_db_ready()
 
-    user = db.query(User).filter(
-        User.email == data.email
-    ).first()
+    email = data.email.strip().lower()
 
-    if not user:
-
+    try:
+        user = (
+            db.query(User)
+            .filter(func.lower(User.email) == email)
+            .first()
+        )
+    except SQLAlchemyError as exc:
+        print(f"[AUTH LOGIN DB ERROR] {type(exc).__name__}: {exc}")
         raise HTTPException(
-            status_code=401,
-            detail="Invalid credentials"
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Database error while signing in ({type(exc).__name__}). Check DATABASE_URL in server settings."
         )
 
-    if not verify_password(
-        data.password,
-        user.password_hash
-    ):
-
+    if not user or not verify_password(data.password, user.password_hash):
         raise HTTPException(
-            status_code=401,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid credentials"
         )
 
